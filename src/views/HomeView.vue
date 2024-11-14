@@ -21,7 +21,6 @@ import RecommendationCard from "@/components/RecommendationCard.vue";
 .home-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
   text-align: center;
   padding-top: 2rem;
 }
