@@ -2,7 +2,7 @@
 <template>
   <nav class="navbar">
     <router-link to="/" class="navbar-item">홈</router-link>
-    <router-link to="/plan " class="navbar-item">여행 일정 만들기</router-link>
+    <router-link to="/plan" class="navbar-item">여행 일정 만들기</router-link>
     <router-link to="/board" class="navbar-item">지역별 게시판</router-link>
     <router-link to="/auth" class="navbar-item">로그인</router-link>
   </nav>
