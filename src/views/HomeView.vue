@@ -1,9 +1,6 @@
-<!-- views/HomeView.vue -->
 <script setup>
 import RecommendationCard from "@/components/RecommendationCard.vue";
 import InputBox from "@/components/InputBox.vue";
-// import good_eye_deer from "@/assets/images/good_eye_deer.jpg";
-
 </script>
 
 <template>
@@ -11,9 +8,6 @@ import InputBox from "@/components/InputBox.vue";
     <h1 class="heading">어디로 여행을 떠나실건가요?</h1>
 
     <InputBox />
-
-    <div class="filter-tabs">
-    </div>
 
     <div class="card-container">
       <RecommendationCard
@@ -23,6 +17,7 @@ import InputBox from "@/components/InputBox.vue";
         :location="place.location"
         :imageUrl="place.imageUrl"
         :isNew="place.isNew"
+        @click="navigateToPlanList(place.title)"
       />
     </div>
   </div>
@@ -33,40 +28,54 @@ export default {
   data() {
     return {
       places: [
-        { title: "OSAKA", location: "일본 오사카", imageUrl: "good_eye_deer.jpg", isNew: true },
-        { title: "TOKYO", location: "일본 도쿄", imageUrl: "good_eye_deer.jpg", isNew: true },
-        { title: "FUKUOKA", location: "일본 후쿠오카", imageUrl: "good_eye_deer.jpg", isNew: false },
-        { title: "JEJU", location: "대한민국 제주", imageUrl: "good_eye_deer.jpg", isNew: false },
-        // 추가 여행지
+        {
+          title: "OSAKA",
+          location: "일본 오사카",
+          imageUrl: "good_eye_deer.jpg",
+          isNew: true,
+        },
+        {
+          title: "TOKYO",
+          location: "일본 도쿄",
+          imageUrl: "good_eye_deer.jpg",
+          isNew: true,
+        },
+        {
+          title: "FUKUOKA",
+          location: "일본 후쿠오카",
+          imageUrl: "good_eye_deer.jpg",
+          isNew: false,
+        },
+        {
+          title: "JEJU",
+          location: "대한민국 제주",
+          imageUrl: "good_eye_deer.jpg",
+          isNew: false,
+        },
       ],
     };
+  },
+  methods: {
+    navigateToPlanList(region) {
+      // 클릭한 지역으로 이동
+      this.$router.push({ name: "plans", params: { region } });
+    },
   },
 };
 </script>
 
 <style scoped>
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 2rem;
+}
 
 .heading {
   font-size: 2rem;
   margin-bottom: 2rem;
-}
-
-.filter-tabs {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.tab {
-  font-size: 1rem;
-  color: #999;
-  cursor: pointer;
-}
-
-.tab.active {
-  color: #333;
-  font-weight: bold;
-  border-bottom: 2px solid #333;
 }
 
 .card-container {

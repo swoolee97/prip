@@ -5,13 +5,10 @@
     </div>
     <div class="navbar-items">
       <router-link to="/" class="navbar-item">Home</router-link>
-      <router-link to="/plan" class="navbar-item">일정 보기</router-link>
       <router-link to="/board" class="navbar-item">지역별 게시판</router-link>
       <router-link to="/festival" class="navbar-item">축제</router-link>
     </div>
-    <button class="login-button" @click="goToAuth">
-      LOGIN
-    </button>
+    <button class="login-button" @click="goToAuth">LOGIN</button>
   </nav>
 </template>
 

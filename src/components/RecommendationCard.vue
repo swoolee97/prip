@@ -33,6 +33,7 @@ export default {
   max-width: 300px;
   width: 100%;
   text-align: center;
+  cursor: pointer; /* 커서 모양을 손가락으로 변경 */
 }
 
 .recommendation-card img {

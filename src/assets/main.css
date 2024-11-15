@@ -1,17 +1,19 @@
 .main-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* 수직 방향 중앙 정렬 */
-  text-align: center;
+  /* display: flex; */
+  /* flex-direction: row;로 변경하여 좌우 배치를 활성화 */
+  /* flex-direction: row; */
+  text-align: left;
+  /* 왼쪽 정렬 */
   padding-top: 2rem;
+  width: 100%;
+  /* 화면 전체를 채우도록 설정 */
 }
 
 /* src/assets/main.css */
 
 @font-face {
   font-family: "GmarketSansMedium";
-  src: url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff")
-    format("woff");
+  src: url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff");
   font-weight: normal;
   font-style: normal;
 }
