@@ -1,13 +1,17 @@
-<!-- components/RecommendationCard.vue -->
 <template>
   <div class="recommendation-card">
-    <img :src="imageUrl" alt="추천 여행지" />
+    <!-- 이미지 컨테이너 -->
+    <div class="image-container">
+      <img :src="imageUrl" alt="" />
+      <div v-if="isNew" class="new-badge">NEW</div>
+    </div>
+
+    <!-- 정보 텍스트 컨테이너 -->
     <div class="info">
       <span class="label">새로운 여행지</span>
       <h3>{{ title }}</h3>
       <p>{{ location }}</p>
     </div>
-    <div v-if="isNew" class="new-badge">NEW</div>
   </div>
 </template>
 
@@ -25,32 +29,41 @@ export default {
 
 <style scoped>
 .recommendation-card {
-  position: relative;
   background-color: #fff;
   border-radius: 1rem;
-  box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1); */
   overflow: hidden;
   max-width: 300px;
   width: 100%;
   text-align: center;
-  cursor: pointer; /* 커서 모양을 손가락으로 변경 */
+  cursor: pointer;
 }
 
-.recommendation-card img {
+.image-container {
   width: 100%;
-  height: auto;
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
+  aspect-ratio: 1; /* 1:1 비율 유지 */
+  overflow: hidden;
+  position: relative;
+}
+
+.image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 이미지 크기를 비율에 맞게 채움 */
 }
 
 .info {
   padding: 1rem;
+  text-align: left;
+  /* 이미지와 텍스트 간격을 조정하여 완전히 분리된 느낌을 줌 */
 }
 
 .label {
+  display: block;
   color: red;
   font-size: 0.8rem;
   font-weight: bold;
+  margin-bottom: 0.5rem;
 }
 
 h3 {
@@ -61,6 +74,7 @@ h3 {
 p {
   font-size: 0.9rem;
   color: #777;
+  margin: 0;
 }
 
 .new-badge {

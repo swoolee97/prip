@@ -1,6 +1,15 @@
 <script setup>
 import RecommendationCard from "@/components/RecommendationCard.vue";
 import InputBox from "@/components/InputBox.vue";
+import { useRouter } from "vue-router";
+import regions from "@/data/regions.js"; // 지역 데이터 import
+
+const router = useRouter();
+
+function navigateToPlanList(region) {
+  // 클릭한 지역으로 이동
+  router.push({ name: "plans", params: { region } });
+}
 </script>
 
 <template>
@@ -11,7 +20,7 @@ import InputBox from "@/components/InputBox.vue";
 
     <div class="card-container">
       <RecommendationCard
-        v-for="(place, index) in places"
+        v-for="(place, index) in regions"
         :key="index"
         :title="place.title"
         :location="place.location"
@@ -22,47 +31,6 @@ import InputBox from "@/components/InputBox.vue";
     </div>
   </div>
 </template>
-
-<script>
-export default {
-  data() {
-    return {
-      places: [
-        {
-          title: "OSAKA",
-          location: "일본 오사카",
-          imageUrl: "good_eye_deer.jpg",
-          isNew: true,
-        },
-        {
-          title: "TOKYO",
-          location: "일본 도쿄",
-          imageUrl: "good_eye_deer.jpg",
-          isNew: true,
-        },
-        {
-          title: "FUKUOKA",
-          location: "일본 후쿠오카",
-          imageUrl: "good_eye_deer.jpg",
-          isNew: false,
-        },
-        {
-          title: "JEJU",
-          location: "대한민국 제주",
-          imageUrl: "good_eye_deer.jpg",
-          isNew: false,
-        },
-      ],
-    };
-  },
-  methods: {
-    navigateToPlanList(region) {
-      // 클릭한 지역으로 이동
-      this.$router.push({ name: "plans", params: { region } });
-    },
-  },
-};
-</script>
 
 <style scoped>
 .main-container {

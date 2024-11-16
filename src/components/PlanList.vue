@@ -5,7 +5,7 @@
       :key="index"
       :title="plan.title"
       :description="plan.description"
-      :imageUrl="plan.imageUrl"
+      imageUrl="/images/good_eye_deer.jpg"
     />
   </div>
 </template>

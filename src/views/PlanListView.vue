@@ -2,7 +2,7 @@
   <div class="plan-list-view">
     <h1>{{ region }}의 여행 플랜 목록</h1>
 
-    <!-- 플랜 등록 버튼을 오른쪽 정렬하여 여백 조정 -->
+    <!-- 플랜 등록 버튼 -->
     <div class="header-row">
       <button class="register-plan-button" @click="goToCreatePlanView">
         플랜 등록
@@ -10,11 +10,15 @@
     </div>
 
     <!-- 플랜 리스트 -->
-    <PlanList :plans="plansForRegion" />
+    <PlanList :plans="plans" />
+
+    <!-- 로딩 중 표시 -->
+    <div v-if="loading" class="loading">로딩 중...</div>
   </div>
 </template>
 
 <script>
+import axios from "axios"; // Axios for HTTP requests
 import PlanList from "@/components/PlanList.vue";
 
 export default {
@@ -24,34 +28,61 @@ export default {
   },
   data() {
     return {
-      region: this.$route.params.region,
-      plansForRegion: [
-        {
-          title: "성산 일출봉 플랜",
-          description: "제주도의 성산 일출봉을 둘러보는 여행 플랜입니다.",
-          imageUrl: "/good_eye_deer.jpg",
-        },
-        {
-          title: "한라산 등반 플랜",
-          description: "제주도 한라산 등반을 위한 플랜입니다.",
-          imageUrl: "/good_eye_deer.jpg",
-        },
-        {
-          title: "한라산 등반 플랜",
-          description: "제주도 한라산 등반을 위한 플랜입니다.",
-          imageUrl: "/good_eye_deer.jpg",
-        },
-        {
-          title: "한라산 등반 플랜",
-          description: "제주도 한라산 등반을 위한 플랜입니다.",
-          imageUrl: "/good_eye_deer.jpg",
-        },
-      ],
+      region: this.$route.params.region, // 현재 지역
+      plans: [], // 플랜 리스트
+      page: 0, // 현재 페이지 번호
+      size: 20, // 한 페이지 크기
+      loading: false, // 로딩 상태
+      lastPage: false, // 마지막 페이지 여부
     };
   },
   methods: {
     goToCreatePlanView() {
       this.$router.push({ name: "createPlanView" });
+    },
+    async fetchPlans() {
+      if (this.loading || this.lastPage) return; // 중복 요청 방지
+      this.loading = true;
+
+      try {
+        const response = await axios.get(`/plan/${this.region}`, {
+          params: { page: this.page, size: this.size },
+        });
+
+        // 서버 응답 처리
+        const data = response.data;
+
+        this.plans = [...this.plans, ...data.content]; // 기존 플랜에 추가
+        this.lastPage = data.last; // 마지막 페이지 여부 업데이트
+      } catch (error) {
+        console.error("플랜 데이터를 가져오는 중 오류 발생:", error);
+      } finally {
+        this.loading = false;
+        this.page += 1; // 페이지 번호 증가
+      }
+    },
+    handleScroll() {
+      const scrollBottom =
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 50;
+      if (scrollBottom) {
+        this.fetchPlans(); // 스크롤이 끝에 도달하면 플랜 추가 요청
+      }
+    },
+  },
+  mounted() {
+    this.fetchPlans(); // 컴포넌트가 마운트되었을 때 첫 요청
+    window.addEventListener("scroll", this.handleScroll); // 스크롤 이벤트 리스너 추가
+  },
+  beforeDestroy() {
+    window.removeEventListener("scroll", this.handleScroll); // 이벤트 리스너 제거
+  },
+  watch: {
+    "$route.params.region"(newRegion) {
+      this.region = newRegion; // 지역 업데이트
+      this.plans = []; // 기존 데이터 초기화
+      this.page = 0; // 페이지 초기화
+      this.lastPage = false; // 마지막 페이지 초기화
+      this.fetchPlans(); // 새 지역에 대해 데이터 요청
     },
   },
 };
@@ -59,7 +90,7 @@ export default {
 
 <style scoped>
 .plan-list-view {
-  padding: 1.5rem; /* 전체적인 패딩을 줄임 */
+  padding: 1.5rem;
   max-width: 1200px;
   margin: 0 auto;
   position: relative;
@@ -69,7 +100,7 @@ export default {
 .header-row {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 1rem; /* 버튼과 리스트 간격 줄임 */
+  margin-bottom: 1rem;
 }
 
 .register-plan-button {
@@ -86,6 +117,12 @@ export default {
 
 .register-plan-button:hover {
   background-color: #3aaaa3;
+}
+
+.loading {
+  margin-top: 1rem;
+  color: #666;
+  font-size: 1rem;
 }
 
 @media (max-width: 768px) {
