@@ -1,0 +1,23 @@
+package com.ssafy.prip.plan.dto;
+
+import com.ssafy.prip.plan.domain.Plan;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@Builder(access = AccessLevel.PRIVATE)
+public class PlanInfoDto {
+    private Long id;
+    private String title;
+    private String description;
+    private String imageUrl;
+
+    public static PlanInfoDto from(Plan plan) {
+        return PlanInfoDto.builder()
+                .id(plan.getId())
+                .title(plan.getTitle())
+                .description(plan.getDescription())
+                .build();
+    }
+}

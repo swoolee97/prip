@@ -1,0 +1,9 @@
+package com.ssafy.prip.plan.application;
+
+import com.ssafy.prip.plan.dto.PlanInfoDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+public interface PlanService {
+    Page<PlanInfoDto> findPlansByRegion(String regionName, Pageable pageable);
+}
