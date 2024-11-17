@@ -1,5 +1,5 @@
 package com.ssafy.prip.plan.enums;
 
-public enum Category {
+public enum ContentType {
     ATTRACTION, STAY, RESTAURANT
 }

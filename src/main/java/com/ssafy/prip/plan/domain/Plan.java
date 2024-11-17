@@ -36,6 +36,9 @@ public class Plan {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "total_days")
+    private Integer totalDays;
+
     @OneToMany(mappedBy = "plan")
     private List<PlanDetail> planDetails;
 }
