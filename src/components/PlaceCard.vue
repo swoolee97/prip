@@ -10,7 +10,7 @@
         <span class="rating">⭐ {{ place.rating }}</span>
       </div>
     </div>
-    <button class="add-button" @click="addToFavorites">+</button>
+    <button class="add-button" @click="addToSchedule">+</button>
   </div>
 </template>
 
@@ -23,9 +23,10 @@ export default {
       required: true,
     },
   },
+  emits: ["add-to-schedule"],
   methods: {
-    addToFavorites() {
-      console.log(`${this.place.title} added to favorites!`);
+    addToSchedule() {
+      this.$emit("add-to-schedule", this.place);
     },
   },
 };

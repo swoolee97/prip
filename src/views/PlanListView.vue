@@ -10,7 +10,7 @@
     </div>
 
     <!-- 플랜 리스트 -->
-    <PlanList :plans="plans" />
+    <PlanList :plans="plans" @plan-click="navigateToPlanDetail" />
 
     <!-- 로딩 중 표시 -->
     <div v-if="loading" class="loading">로딩 중...</div>
@@ -28,7 +28,7 @@ export default {
   },
   data() {
     return {
-      region: this.$route.params.region, // 현재 지역
+      region: this.$route.query.region || "전체", // 쿼리에서 지역 가져오기
       plans: [], // 플랜 리스트
       page: 0, // 현재 페이지 번호
       size: 20, // 한 페이지 크기
@@ -38,18 +38,20 @@ export default {
   },
   methods: {
     goToCreatePlanView() {
-      this.$router.push({ name: "createPlanView" });
+      this.$router.push({
+        name: "createPlanView",
+        params: { region: this.region },
+      });
     },
     async fetchPlans() {
       if (this.loading || this.lastPage) return; // 중복 요청 방지
       this.loading = true;
 
       try {
-        const response = await axios.get(`/plan/${this.region}`, {
-          params: { page: this.page, size: this.size },
+        const response = await axios.get(`/plan`, {
+          params: { region: this.region, page: this.page, size: this.size },
         });
 
-        // 서버 응답 처리
         const data = response.data;
 
         this.plans = [...this.plans, ...data.content]; // 기존 플랜에 추가
@@ -60,6 +62,10 @@ export default {
         this.loading = false;
         this.page += 1; // 페이지 번호 증가
       }
+    },
+    navigateToPlanDetail(planId) {
+      console.log("@@@@@@@@@@@@@@@@@");
+      this.$router.push({ name: "planDetail", params: { id: planId } }); // 상세 페이지로 이동
     },
     handleScroll() {
       const scrollBottom =
@@ -77,7 +83,7 @@ export default {
     window.removeEventListener("scroll", this.handleScroll); // 이벤트 리스너 제거
   },
   watch: {
-    "$route.params.region"(newRegion) {
+    "$route.query.region"(newRegion) {
       this.region = newRegion; // 지역 업데이트
       this.plans = []; // 기존 데이터 초기화
       this.page = 0; // 페이지 초기화

@@ -10,7 +10,7 @@ const router = useRouter();
 const filteredRegions = ref([...regions]); // 필터링된 결과
 
 function navigateToPlanList(region) {
-  router.push({ name: "plans", params: { region } });
+  router.push({ name: "plans", query: { region } }); // 쿼리 파라미터로 전달
 }
 
 function handleSearch(query) {

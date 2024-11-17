@@ -3,9 +3,11 @@
     <PlanCard
       v-for="(plan, index) in plans"
       :key="index"
+      :id="plan.id"
       :title="plan.title"
       :description="plan.description"
-      imageUrl="/images/good_eye_deer.jpg"
+      :imageUrl="plan.imageUrl"
+      @plan-click="$emit('plan-click', $event)"
     />
   </div>
 </template>

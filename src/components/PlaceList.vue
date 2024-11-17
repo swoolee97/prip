@@ -1,22 +1,33 @@
 <template>
   <div class="place-list">
-    <!-- PlaceCard를 여러 개 반복 렌더링 -->
-    <PlaceCard v-for="place in places" :key="place.id" :place="place" />
+    <!-- PlaceCard를 반복 렌더링 -->
+    <PlaceCard
+      v-for="place in places"
+      :key="place.id"
+      :place="place"
+      @add-to-schedule="onAddToSchedule"
+    />
   </div>
 </template>
 
 <script>
-import PlaceCard from "@/components/PlaceCard.vue"; // PlaceCard 컴포넌트를 가져옵니다.
+import PlaceCard from "@/components/PlaceCard.vue";
 
 export default {
   name: "PlaceList",
   components: {
-    PlaceCard, // PlaceCard 컴포넌트를 등록합니다.
+    PlaceCard,
   },
   props: {
     places: {
       type: Array,
       required: true,
+    },
+  },
+  emits: ["add-to-schedule"],
+  methods: {
+    onAddToSchedule(place) {
+      this.$emit("add-to-schedule", place);
     },
   },
 };
