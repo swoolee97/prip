@@ -7,8 +7,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -18,8 +18,9 @@ public class PlanController {
 
     private final PlanService planService;
 
-    @GetMapping("/{regionName}")
-    public ResponseEntity<Page<PlanInfoDto>> findPlansByRegion(@PathVariable String regionName, Pageable pageable) {
+    @GetMapping
+    public ResponseEntity<Page<PlanInfoDto>> findPlansByRegion(@RequestParam("region") String regionName,
+                                                               Pageable pageable) {
         Page<PlanInfoDto> plans = planService.findPlansByRegion(regionName, pageable);
         return ResponseEntity.ok(plans);
     }
