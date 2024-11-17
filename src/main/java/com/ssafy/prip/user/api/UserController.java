@@ -1,12 +1,16 @@
-package com.ssafy.user.api;
+package com.ssafy.prip.user.api;
 
-import com.ssafy.user.application.UserService;
-import com.ssafy.user.dto.SignInRequestDto;
-import com.ssafy.user.dto.SignInResponseDto;
-import com.ssafy.user.dto.SignUpRequestDto;
+import com.ssafy.prip.user.application.UserService;
+import com.ssafy.prip.user.dto.SignInRequestDto;
+import com.ssafy.prip.user.dto.SignInResponseDto;
+import com.ssafy.prip.user.dto.SignUpRequestDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")

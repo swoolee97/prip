@@ -1,4 +1,4 @@
-package com.ssafy.user.dto;
+package com.ssafy.prip.user.dto;
 
 import lombok.Getter;
 

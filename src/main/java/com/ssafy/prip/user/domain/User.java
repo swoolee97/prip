@@ -1,6 +1,11 @@
-package com.ssafy.user.domain;
+package com.ssafy.prip.user.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,6 +27,9 @@ public class User {
 
     @Column
     private String nickname;
+
+    @Column(name = "password")
+    private String password;
 
     @Column(name = "oauth_id")
     private String oauthId;

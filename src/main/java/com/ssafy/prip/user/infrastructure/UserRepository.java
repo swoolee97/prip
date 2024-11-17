@@ -1,6 +1,6 @@
-package com.ssafy.user.infrastructure;
+package com.ssafy.prip.user.infrastructure;
 
-import com.ssafy.user.domain.User;
+import com.ssafy.prip.user.domain.User;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
