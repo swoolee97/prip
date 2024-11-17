@@ -1,19 +1,34 @@
 // router/index.js
-import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from '@/views/HomeView.vue';
-import CreatePlanView from '@/views/CreatePlanView.vue';
-import BoardView from '@/views/BoardView.vue';
-import AuthView from '@/views/AuthView.vue';
+import { createRouter, createWebHistory } from "vue-router";
+import HomeView from "@/views/HomeView.vue";
+import CreatePlanView from "@/views/CreatePlanView.vue";
+import BoardView from "@/views/BoardView.vue";
+import AuthView from "@/views/AuthView.vue";
 import PlanListView from "@/views/PlanListView.vue";
 import PlanDetailView from "@/views/PlanDetailView.vue";
+import QnAView from "@/views/QnAView.vue";
+import QnaForm from "@/components/QnaForm.vue";
 
 const routes = [
-  { path: '/', name: 'Home', component: HomeView },
-  { path: '/board', name: 'Board', component: BoardView },
-  { path: '/auth', name: 'Auth', component: AuthView },
+  { path: "/", name: "Home", component: HomeView },
+  { path: "/board", name: "Board", component: BoardView },
+  { path: "/auth", name: "Auth", component: AuthView },
   { path: "/plans", name: "plans", component: PlanListView }, // 쿼리 파라미터로 지역 처리
-  { path: "/create-plan/:region", name: "createPlanView", component: CreatePlanView, props: true },
-  { path: "/plans/:id", name: "planDetail", component: PlanDetailView, props: true }, // 플랜 상세 보기 추가
+  {
+    path: "/create-plan/:region",
+    name: "createPlanView",
+    component: CreatePlanView,
+    props: true,
+  },
+  {
+    path: "/plans/:id",
+    name: "planDetail",
+    component: PlanDetailView,
+    props: true,
+  }, // 플랜 상세 보기 추가
+  { path: "/qna", name: "QnA", component: QnAView },
+  { path: "/qna/create", name: "CreateQna", component: QnaForm },
+  { path: "/qna/edit/:id", name: "EditQna", component: QnaForm, props: true },
 ];
 
 const router = createRouter({
@@ -22,4 +37,3 @@ const router = createRouter({
 });
 
 export default router;
-
