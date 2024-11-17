@@ -16,6 +16,7 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/plan/, '/plan'),
       },
     },
+    historyApiFallback: true, // 히스토리 모드 지원
   },
   resolve: {
     alias: {

@@ -2,16 +2,16 @@
   <div class="main-container">
     <!-- 왼쪽: 장소 선택 영역 -->
     <div class="sidebar">
-      <!-- 상단 검색 영역 -->
-      <HeaderSearch :region="region" />
-
-      <!-- 장소 리스트 -->
-      <PlaceList :places="places" />
+      <div class="day-selector">
+        <button @click="prevDay" :disabled="currentDay === 1">←</button>
+        <span>{{ currentDay }}일차</span>
+        <button @click="nextDay" :disabled="currentDay === totalDays">→</button>
+      </div>
+      <PlaceList :places="filteredPlaces" />
     </div>
 
     <!-- 오른쪽: 지도 영역 -->
     <div class="map-container">
-      <!-- 실제 지도는 추가 구현 필요 -->
       <div class="map-placeholder">지도 영역입니다.</div>
     </div>
   </div>
@@ -19,35 +19,72 @@
 
 <script>
 import axios from "axios";
+import PlaceList from "@/components/PlaceList.vue";
 
 export default {
   name: "PlanDetailView",
+  components: {
+    PlaceList,
+  },
   props: {
     id: {
       type: String,
-      required: true, // URL에서 플랜 ID를 필수로 받음
+      required: true,
     },
   },
   data() {
     return {
-      plan: null, // 플랜 상세 정보
-      loading: true, // 로딩 상태
+      plan: null,
+      currentDay: 1,
+      loading: true,
     };
+  },
+  computed: {
+    totalDays() {
+      return this.plan?.totalDays || 0;
+    },
+    filteredPlaces() {
+      if (!this.plan) return [];
+      return this.plan.details
+        .filter((detail) => detail.day === this.currentDay)
+        .sort((a, b) => a.order - b.order)
+        .map((detail) => ({
+          id: detail.placeId,
+          title: detail.placeName,
+          category: detail.category,
+          imageUrl: detail.imageUrl || "https://via.placeholder.com/50",
+          likes: Math.floor(Math.random() * 100),
+          rating: (Math.random() * 5).toFixed(1),
+          address: "제주도", // 기본 값
+          latitude: detail.latitude, // 위도 추가
+          longitude: detail.longitude, // 경도 추가
+        }));
+    },
   },
   methods: {
     async fetchPlanDetail() {
       try {
-        const response = await axios.get(`/plan/${this.id}`); // 서버에서 플랜 데이터 요청
+        const response = await axios.get(`/plan/${this.id}`);
         this.plan = response.data;
       } catch (error) {
         console.error("플랜 상세 정보를 가져오는 중 오류 발생:", error);
       } finally {
-        this.loading = false; // 로딩 종료
+        this.loading = false;
+      }
+    },
+    prevDay() {
+      if (this.currentDay > 1) {
+        this.currentDay--;
+      }
+    },
+    nextDay() {
+      if (this.currentDay < this.totalDays) {
+        this.currentDay++;
       }
     },
   },
   mounted() {
-    this.fetchPlanDetail(); // 컴포넌트가 마운트되었을 때 플랜 데이터 요청
+    this.fetchPlanDetail();
   },
 };
 </script>
@@ -67,6 +104,33 @@ export default {
   background-color: #f8f8f8;
   border-right: 1px solid #ddd;
   overflow-y: auto;
+}
+
+/* n일차와 화살표 스타일 */
+.day-selector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.day-selector button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #007bff;
+}
+
+.day-selector button:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.day-selector span {
+  font-size: 18px;
+  font-weight: bold;
 }
 
 .map-container {
