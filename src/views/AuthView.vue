@@ -8,24 +8,32 @@
           <div class="form sign-up">
             <div class="input-group">
               <i class="bx bxs-user"></i>
-              <input type="text" placeholder="Username" />
+              <input
+                v-model="signUpData.nickname"
+                type="text"
+                placeholder="Nickname"
+              />
             </div>
             <div class="input-group">
               <i class="bx bx-mail-send"></i>
-              <input type="email" placeholder="Email" />
+              <input
+                v-model="signUpData.email"
+                type="email"
+                placeholder="Email"
+              />
             </div>
             <div class="input-group">
               <i class="bx bxs-lock-alt"></i>
-              <input type="password" placeholder="Password" />
+              <input
+                v-model="signUpData.password"
+                type="password"
+                placeholder="Password"
+              />
             </div>
-            <div class="input-group">
-              <i class="bx bxs-lock-alt"></i>
-              <input type="password" placeholder="Confirm password" />
-            </div>
-            <button>Sign up</button>
+            <button @click="signUp">가입하기</button>
             <p>
-              <span>Already have an account?</span>
-              <b @click="toggle" class="pointer">Sign in here</b>
+              <span>이미 계정이 있으신가요?</span>
+              <b @click="toggle" class="pointer">로그인 하기</b>
             </p>
           </div>
         </div>
@@ -38,13 +46,21 @@
           <div class="form sign-in">
             <div class="input-group">
               <i class="bx bxs-user"></i>
-              <input type="text" placeholder="Email" />
+              <input
+                v-model="signInData.email"
+                type="email"
+                placeholder="Email"
+              />
             </div>
             <div class="input-group">
               <i class="bx bxs-lock-alt"></i>
-              <input type="password" placeholder="Password" />
+              <input
+                v-model="signInData.password"
+                type="password"
+                placeholder="Password"
+              />
             </div>
-            <button>로그인</button>
+            <button @click="signIn">로그인</button>
             <p><b>비밀번호 찾기</b></p>
             <p>
               <span>회원이 아니신가요?</span>
@@ -55,42 +71,71 @@
       </div>
       <!-- END SIGN IN -->
     </div>
-    <!-- END FORM SECTION -->
-
     <!-- CONTENT SECTION -->
     <div class="row content-row">
-      <!-- SIGN IN CONTENT -->
       <div class="col align-items-center flex-col">
         <div class="text sign-in">
           <h2>Welcome</h2>
         </div>
         <div class="img sign-in"></div>
       </div>
-      <!-- END SIGN IN CONTENT -->
-
-      <!-- SIGN UP CONTENT -->
       <div class="col align-items-center flex-col">
         <div class="img sign-up"></div>
         <div class="text sign-up">
-          <h2>Join with us</h2>
+          <h2>Join with PRIP!</h2>
         </div>
       </div>
-      <!-- END SIGN UP CONTENT -->
     </div>
-    <!-- END CONTENT SECTION -->
   </div>
 </template>
 
 <script>
+import { useAuthStore } from "@/stores/auth"; // Pinia 스토어 사용
+import axios from "@/utils/axios"; // Axios 인스턴스 가져오기
+
 export default {
   data() {
     return {
       mode: "sign-in",
+      signInData: {
+        email: "",
+        password: "",
+      },
+      signUpData: {
+        email: "",
+        password: "",
+        nickname: "",
+      },
     };
   },
   methods: {
     toggle() {
       this.mode = this.mode === "sign-in" ? "sign-up" : "sign-in";
+    },
+    async signIn() {
+      try {
+        const response = await axios.post("/api/signIn", this.signInData);
+        const { token } = response.data;
+
+        const authStore = useAuthStore();
+        authStore.setToken(token);
+
+        alert("로그인 성공!");
+        this.$router.push("/home"); // 로그인 후 이동할 페이지 설정
+      } catch (error) {
+        alert("로그인 실패: " + (error.response?.data?.message || "오류 발생"));
+      }
+    },
+    async signUp() {
+      try {
+        await axios.post("/api/signUp", this.signUpData);
+        alert("회원가입 성공! 로그인하세요.");
+        this.toggle();
+      } catch (error) {
+        alert(
+          "회원가입 실패: " + (error.response?.data?.message || "오류 발생")
+        );
+      }
     },
   },
   mounted() {
@@ -102,23 +147,23 @@ export default {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600&display=swap");
 :root {
-  --primary-color: #4EA685;
-  --secondary-color: #57B894;
+  --primary-color: #4ea685;
+  --secondary-color: #57b894;
   --black: #000000;
   --white: #ffffff;
   --gray: #efefef;
   --gray-2: #757575;
 
-  --facebook-color: #4267B2;
-  --google-color: #DB4437;
-  --twitter-color: #1DA1F2;
-  --insta-color: #E1306C;
+  --facebook-color: #4267b2;
+  --google-color: #db4437;
+  --twitter-color: #1da1f2;
+  --insta-color: #e1306c;
 }
 
 * {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -165,7 +210,7 @@ body {
   width: 100%;
   box-shadow: rgba(19, 231, 255, 0.647) 0px 5px 15px;
   transform: scale(0);
-  transition: .5s ease-in-out;
+  transition: 0.5s ease-in-out;
   transition-delay: 1s;
 }
 
@@ -189,7 +234,7 @@ body {
   padding: 1rem 3rem;
   font-size: 1rem;
   background-color: var(--gray);
-  border-radius: .5rem;
+  border-radius: 0.5rem;
   border: 0.125rem solid var(--white);
   outline: none;
 }
@@ -201,8 +246,8 @@ body {
 .form button {
   cursor: pointer;
   width: 100%;
-  padding: .6rem 0;
-  border-radius: .5rem;
+  padding: 0.6rem 0;
+  border-radius: 0.5rem;
   border: none;
   background-color: var(--primary-color);
   color: var(--white);
@@ -212,7 +257,7 @@ body {
 
 .form p {
   margin: 1rem 0;
-  font-size: .7rem;
+  font-size: 0.7rem;
 }
 
 .flex-col {
@@ -224,45 +269,45 @@ body {
   padding: 1rem;
   border-radius: 1.5rem;
   width: 100%;
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+  box-shadow: rgba(19, 231, 255, 0.647) 0px 5px 15px;
   transform: scale(0);
-  transition: .5s ease-in-out;
+  transition: 0.5s ease-in-out;
   transition-delay: 1.2s;
 }
 
-.social-list>div {
+.social-list > div {
   color: var(--white);
-  margin: 0 .5rem;
-  padding: .7rem;
+  margin: 0 0.5rem;
+  padding: 0.7rem;
   cursor: pointer;
-  border-radius: .5rem;
+  border-radius: 0.5rem;
   cursor: pointer;
   transform: scale(0);
-  transition: .5s ease-in-out;
+  transition: 0.5s ease-in-out;
 }
 
-.social-list>div:nth-child(1) {
+.social-list > div:nth-child(1) {
   transition-delay: 1.4s;
 }
 
-.social-list>div:nth-child(2) {
+.social-list > div:nth-child(2) {
   transition-delay: 1.6s;
 }
 
-.social-list>div:nth-child(3) {
+.social-list > div:nth-child(3) {
   transition-delay: 1.8s;
 }
 
-.social-list>div:nth-child(4) {
+.social-list > div:nth-child(4) {
   transition-delay: 2s;
 }
 
-.social-list>div>i {
+.social-list > div > i {
   font-size: 1.5rem;
-  transition: .4s ease-in-out;
+  transition: 0.4s ease-in-out;
 }
 
-.social-list>div:hover i {
+.social-list > div:hover i {
   transform: scale(1.5);
 }
 
@@ -288,10 +333,10 @@ body {
 
 .container.sign-in .form.sign-in,
 .container.sign-in .social-list.sign-in,
-.container.sign-in .social-list.sign-in>div,
+.container.sign-in .social-list.sign-in > div,
 .container.sign-up .form.sign-up,
 .container.sign-up .social-list.sign-up,
-.container.sign-up .social-list.sign-up>div {
+.container.sign-up .social-list.sign-up > div {
   transform: scale(1);
 }
 
@@ -319,13 +364,13 @@ body {
 .text p {
   font-weight: 600;
   transition: 1s ease-in-out;
-  transition-delay: .2s;
+  transition-delay: 0.2s;
 }
 
 .img img {
   width: 30vw;
   transition: 1s ease-in-out;
-  transition-delay: .4s;
+  transition-delay: 0.4s;
 }
 
 .text.sign-in h2,
@@ -359,10 +404,14 @@ body {
   height: 100vh;
   width: 300vw;
   transform: translate(35%, 0);
-  background-image: linear-gradient(-45deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  background-image: linear-gradient(
+    -45deg,
+    var(--primary-color) 0%,
+    var(--secondary-color) 100%
+  );
   transition: 1s ease-in-out;
   z-index: 6;
-  box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+  box-shadow: rgba(19, 231, 255, 0.647) 0px 5px 15px;
   border-bottom-right-radius: max(50vw, 50vh);
   border-top-left-radius: max(50vw, 50vh);
 }
@@ -380,16 +429,15 @@ body {
 /* RESPONSIVE */
 
 @media only screen and (max-width: 425px) {
-
   .container::before,
   .container.sign-in::before,
   .container.sign-up::before {
-      height: 100vh;
-      border-bottom-right-radius: 0;
-      border-top-left-radius: 0;
-      z-index: 0;
-      transform: none;
-      right: 0;
+    height: 100vh;
+    border-bottom-right-radius: 0;
+    border-top-left-radius: 0;
+    z-index: 0;
+    transform: none;
+    right: 0;
   }
 
   /* .container.sign-in .col.sign-up {
@@ -398,52 +446,52 @@ body {
 
   .container.sign-in .col.sign-in,
   .container.sign-up .col.sign-up {
-      transform: translateY(0);
+    transform: translateY(0);
   }
 
   .content-row {
-      align-items: flex-start !important;
+    align-items: flex-start !important;
   }
 
   .content-row .col {
-      transform: translateY(0);
-      background-color: unset;
+    transform: translateY(0);
+    background-color: unset;
   }
 
   .col {
-      width: 100%;
-      position: absolute;
-      padding: 2rem;
-      background-color: var(--white);
-      border-top-left-radius: 2rem;
-      border-top-right-radius: 2rem;
-      transform: translateY(100%);
-      transition: 1s ease-in-out;
+    width: 100%;
+    position: absolute;
+    padding: 2rem;
+    background-color: var(--white);
+    border-top-left-radius: 2rem;
+    border-top-right-radius: 2rem;
+    transform: translateY(100%);
+    transition: 1s ease-in-out;
   }
 
   .row {
-      align-items: flex-end;
-      justify-content: flex-end;
+    align-items: flex-end;
+    justify-content: flex-end;
   }
 
   .form,
   .social-list {
-      box-shadow: none;
-      margin: 0;
-      padding: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
   }
 
   .text {
-      margin: 0;
+    margin: 0;
   }
 
   .text p {
-      display: none;
+    display: none;
   }
 
   .text h2 {
-      margin: .5rem;
-      font-size: 2rem;
+    margin: 0.5rem;
+    font-size: 2rem;
   }
 }
 </style>
