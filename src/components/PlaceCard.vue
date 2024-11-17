@@ -10,7 +10,9 @@
         <span class="rating">⭐ {{ place.rating }}</span>
       </div>
     </div>
-    <button class="add-button" @click="addToSchedule">+</button>
+    <button v-if="showAddButton" class="add-button" @click="addToSchedule">
+      +
+    </button>
   </div>
 </template>
 
@@ -21,6 +23,10 @@ export default {
     place: {
       type: Object,
       required: true,
+    },
+    showAddButton: {
+      type: Boolean,
+      default: false, // 기본값: 버튼 표시 안 함
     },
   },
   emits: ["add-to-schedule"],

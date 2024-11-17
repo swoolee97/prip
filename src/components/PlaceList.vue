@@ -1,10 +1,10 @@
 <template>
   <div class="place-list">
-    <!-- PlaceCard를 반복 렌더링 -->
     <PlaceCard
       v-for="place in places"
       :key="place.id"
       :place="place"
+      :show-add-button="showAddButton"
       @add-to-schedule="onAddToSchedule"
     />
   </div>
@@ -22,6 +22,10 @@ export default {
     places: {
       type: Array,
       required: true,
+    },
+    showAddButton: {
+      type: Boolean,
+      default: false, // 기본값: 버튼 표시 안 함
     },
   },
   emits: ["add-to-schedule"],
