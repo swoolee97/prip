@@ -3,7 +3,11 @@
     <!-- 왼쪽: 장소 선택 영역 -->
     <div class="sidebar">
       <HeaderSearch :region="region" />
-      <PlaceList :places="places" @select-place="addPlaceToCurrentDay" />
+      <PlaceList
+        :places="places"
+        :show-add-button="true"
+        @add-to-schedule="handleAddToSchedule"
+      />
     </div>
 
     <!-- 가운데: 일정 리스트 -->
