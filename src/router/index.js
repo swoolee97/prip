@@ -14,6 +14,7 @@ const routes = [
   { path: "/board", name: "Board", component: BoardView },
   { path: "/auth", name: "Auth", component: AuthView },
   { path: "/plans", name: "plans", component: PlanListView }, // 쿼리 파라미터로 지역 처리
+
   {
     path: "/create-plan/:region",
     name: "createPlanView",
@@ -29,6 +30,7 @@ const routes = [
   { path: "/qna", name: "QnA", component: QnAView },
   { path: "/qna/create", name: "CreateQna", component: QnaForm },
   { path: "/qna/edit/:id", name: "EditQna", component: QnaForm, props: true },
+  { path: "/festival", name: "festival" }
 ];
 
 const router = createRouter({
