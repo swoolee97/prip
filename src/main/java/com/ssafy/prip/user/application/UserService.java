@@ -3,47 +3,24 @@ package com.ssafy.prip.user.application;
 import com.ssafy.prip.global.config.JwtUtil;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.infrastructure.UserRepository;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
-    @Autowired
-    private UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private JwtUtil jwtUtil;
-
-    public String signIn(String email, String password) {
-        Optional<User> user = userRepository.findByEmail(email);
-        if (user.isEmpty() || !passwordEncoder.matches(password, user.get().getPassword())) { // 비밀번호 비교 수정
-            throw new RuntimeException("Invalid email or password");
-        }
-        return jwtUtil.generateToken(email);
+    private final UserRepository userRepository;
+    private final RedisTemplate<String, Object> redisTemplate;
+    private final JwtUtil jwtUtil;
+    public void deleteUser(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        // 사용자의 JWT 토큰이 Redis에 있다면 삭제
+        redisTemplate.delete(jwtUtil.generateToken(email));
+        userRepository.delete(user);
     }
 
-    public void signUp(String email, String password, String nickname) {
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new RuntimeException("User already exists");
-        }
-
-        User newUser = User.builder()
-                .email(email)
-                .password(passwordEncoder.encode(password)) // 비밀번호 암호화
-                .nickname(nickname)
-                .build();
-
-        userRepository.save(newUser);
-    }
-
-    public void logout(String token) {
-        // 블랙리스트 방식? 후에 적용
-    }
 
 }

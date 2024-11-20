@@ -1,4 +1,4 @@
-package com.ssafy.prip.user.dto;
+package com.ssafy.prip.auth.dto;
 
 import lombok.Getter;
 
@@ -7,4 +7,5 @@ public class SignUpRequestDto {
     private String email;
     private String password;
     private String nickname;
+    private String profileImage;
 }
