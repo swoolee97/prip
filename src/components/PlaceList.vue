@@ -1,10 +1,10 @@
 <template>
-  <div class="place-list">
+  <div class="place-list" @scroll="handleScroll">
     <PlaceCard
       v-for="place in places"
       :key="place.id"
       :place="place"
-      :show-add-button="showAddButton"
+      :show-add-button="!place.isAdded"
       @add-to-schedule="onAddToSchedule"
     />
   </div>
@@ -23,15 +23,18 @@ export default {
       type: Array,
       required: true,
     },
-    showAddButton: {
-      type: Boolean,
-      default: false, // 기본값: 버튼 표시 안 함
-    },
   },
-  emits: ["add-to-schedule"],
+  emits: ["add-to-schedule", "fetch-more"],
   methods: {
     onAddToSchedule(place) {
       this.$emit("add-to-schedule", place);
+    },
+    handleScroll(event) {
+      const { scrollTop, scrollHeight, clientHeight } = event.target;
+      if (scrollTop + clientHeight >= scrollHeight - 50) {
+        // 스크롤이 끝에 도달했을 때 이벤트 발생
+        this.$emit("fetch-more");
+      }
     },
   },
 };
@@ -42,7 +45,7 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  overflow-y: auto; /* 스크롤 가능 */
-  max-height: 600px; /* 필요에 따라 높이 조절 */
+  overflow-y: auto;
+  height: 100%; /* 부모 컨테이너에 맞추어 높이 설정 */
 }
 </style>

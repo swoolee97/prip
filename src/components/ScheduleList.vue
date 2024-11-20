@@ -7,18 +7,26 @@
       <button @click="addDay">+</button>
     </div>
     <div class="day-schedule">
-      <ul>
-        <li v-for="(place, index) in currentDayPlaces" :key="index">
-          {{ place.title }}
-        </li>
-      </ul>
+      <PlaceCard
+        v-for="(place, index) in currentDayPlaces"
+        :key="index"
+        :place="place"
+        :show-add-button="false"
+        @remove-from-schedule="onRemoveFromSchedule"
+      />
     </div>
   </div>
 </template>
 
+
 <script>
+import PlaceCard from "@/components/PlaceCard.vue";
+
 export default {
   name: "ScheduleList",
+  components: {
+    PlaceCard,
+  },
   props: {
     days: {
       type: Array,
@@ -29,9 +37,8 @@ export default {
       required: true,
     },
   },
-  emits: ["update-current-day", "add-day"],
+  emits: ["update-current-day", "add-day", "remove-from-schedule"],
   computed: {
-    // 현재 일차의 장소 리스트 가져오기
     currentDayPlaces() {
       const dayData = this.days.find((d) => d.day === this.currentDay);
       return dayData ? dayData.places : [];
@@ -39,7 +46,7 @@ export default {
   },
   methods: {
     addDay() {
-      this.$emit("add-day"); // 부모로 이벤트 전송
+      this.$emit("add-day");
     },
     prevDay() {
       if (this.currentDay > 1)
@@ -48,6 +55,9 @@ export default {
     nextDay() {
       if (this.currentDay < this.days.length)
         this.$emit("update-current-day", this.currentDay + 1);
+    },
+    onRemoveFromSchedule(place) {
+      this.$emit("remove-from-schedule", place);
     },
   },
 };
@@ -60,22 +70,15 @@ export default {
   border-right: 1px solid #ddd;
   overflow-y: auto;
 }
-
 .schedule-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
 }
-
 .schedule-header button {
   padding: 5px 10px;
   font-size: 16px;
   cursor: pointer;
-}
-
-.day-schedule ul {
-  list-style-type: none;
-  padding: 0;
 }
 </style>
