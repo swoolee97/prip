@@ -22,17 +22,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtUtil jwtUtil;
+    //    private final JwtUtil jwtUtil;
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable) // CSRF 비활성화
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/**").permitAll()
                         .requestMatchers("/api/login", "/api/register").permitAll() // 로그인, 회원가입 허용
-                        .requestMatchers("/api/auth/logout", "/api/users/**").authenticated() // 로그아웃, users 하위 api는 인증 필요
+                        .requestMatchers("/api/auth/logout", "/api/users/**")
+                        .authenticated() // 로그아웃, users 하위 api는 인증 필요
                         .anyRequest().authenticated() // 나머지 요청 인증 필요
                 )
-                .addFilterBefore(new JwtAuthenticationFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new JwtExceptionHandlerFilter(), JwtAuthenticationFilter.class);
         http.exceptionHandling(manager -> manager.authenticationEntryPoint(new CustomAuthenticationEntryPoint())
                 .accessDeniedHandler(new AccessDeniedHandlerImpl()));

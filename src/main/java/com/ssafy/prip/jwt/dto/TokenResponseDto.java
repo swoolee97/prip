@@ -1,4 +1,4 @@
-package com.ssafy.prip.token.dto;
+package com.ssafy.prip.jwt.dto;
 
 import lombok.Builder;
 import lombok.Getter;

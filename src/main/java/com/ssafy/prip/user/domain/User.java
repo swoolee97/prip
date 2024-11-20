@@ -49,4 +49,10 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @Column(name = "is_deleted")
+    private boolean isDeleted;
+
+    public void delete() {
+        isDeleted = true;
+    }
 }

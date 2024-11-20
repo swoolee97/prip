@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @Builder
-public class SignInRequestDto {
+public class SignInRequest {
     private String email;
     private String password;
 }

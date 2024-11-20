@@ -9,6 +9,7 @@ public enum ExceptionType {
     // Auth
     // 로그인
     INVALID_SIGN_IN_CREDENTIALS("아이디 또는 비밀번호를 잘못 입력했습니다."),
+    DELETED_USER_FAILED("탈퇴한 회원입니다."),
     LOGIN_FAILED("로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
 
     // 로그아웃
