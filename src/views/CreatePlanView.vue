@@ -1,31 +1,60 @@
 <template>
   <div class="main-container">
-    <!-- 왼쪽: 장소 선택 영역 -->
+    <!-- 왼쪽: PlaceList -->
     <div class="sidebar">
       <HeaderSearch :region="region" />
       <PlaceList
         :places="places"
-        :show-add-button="true"
         @add-to-schedule="handleAddToSchedule"
+        @fetch-more="fetchMorePlaces"
       />
     </div>
 
-    <!-- 가운데: 일정 리스트 -->
+    <!-- 가운데: ScheduleList -->
     <ScheduleList
       :days="days"
       :currentDay="currentDay"
       @update-current-day="updateCurrentDay"
       @add-day="addDay"
+      @remove-from-schedule="handleRemoveFromSchedule"
     />
 
-    <!-- 오른쪽: 지도 영역 -->
+    <!-- 오른쪽: 지도 -->
     <div class="map-container">
       <div class="map-placeholder">지도 영역입니다.</div>
     </div>
+
+    <!-- 플랜 만들기 모달 -->
+    <div v-if="isModalOpen" class="modal-overlay">
+      <div class="modal-content">
+        <h3>플랜 만들기</h3>
+        <label>
+          제목:
+          <input
+            v-model="planTitle"
+            type="text"
+            placeholder="플랜 제목을 입력하세요"
+          />
+        </label>
+        <label>
+          설명:
+          <textarea
+            v-model="planDescription"
+            placeholder="플랜 설명을 입력하세요"
+          ></textarea>
+        </label>
+        <button @click="createPlan">플랜 저장</button>
+        <button @click="closeModal">닫기</button>
+      </div>
+    </div>
+
+    <!-- 플랜 만들기 버튼 -->
+    <button class="create-plan-button" @click="openModal">플랜 만들기</button>
   </div>
 </template>
 
 <script>
+import axios from "axios";
 import HeaderSearch from "@/components/HeaderSearch.vue";
 import PlaceList from "@/components/PlaceList.vue";
 import ScheduleList from "@/components/ScheduleList.vue";
@@ -45,47 +74,127 @@ export default {
   },
   data() {
     return {
-      currentDay: 1, // 현재 선택된 일차
-      days: [
-        { day: 1, places: [] }, // 초기 1일차 데이터
-      ],
-      places: [
-        {
-          id: 1,
-          imageUrl: "/good_eye_deer.jpg",
-          title: "성산 일출봉",
-          category: "명소",
-          address: "대한민국 서귀포시 성산 일출봉",
-          likes: 15599,
-          rating: 4.7,
-        },
-        {
-          id: 2,
-          imageUrl: "/good_eye_deer.jpg",
-          title: "제주 동문시장",
-          category: "명소",
-          address: "대한민국 제주특별자치도 제주시 특별자치도",
-          likes: 14496,
-          rating: 4.0,
-        },
-      ],
+      currentDay: 1,
+      days: [{ day: 1, places: [] }],
+      places: [],
+      page: 0,
+      size: 20,
+      loading: false,
+      lastPage: false,
+      isModalOpen: false, // 모달 상태
+      planTitle: "", // 플랜 제목
+      planDescription: "", // 플랜 설명
     };
   },
   methods: {
+    openModal() {
+      this.isModalOpen = true;
+    },
+    closeModal() {
+      this.isModalOpen = false;
+    },
+    createPlan() {
+      const dailyPlans = [];
+      this.days.forEach((day) => {
+        day.places.forEach((place, index) => {
+          dailyPlans.push({
+            placeId: place.id,
+            day: day.day,
+            order: index + 1, // 순서는 1부터 시작
+          });
+        });
+      });
+
+      const requestBody = {
+        region: this.region,
+        title: this.planTitle,
+        description: this.planDescription,
+        totalDays: this.days.length,
+        isPrivate: false, // 공개 여부 (필요시 수정 가능)
+        dailyPlans,
+      };
+
+      axios
+        .post("/api/plan", requestBody)
+        .then(() => {
+          alert("플랜이 성공적으로 저장되었습니다.");
+          this.closeModal();
+        })
+        .catch((error) => {
+          console.error("플랜 저장 중 오류가 발생했습니다:", error);
+          alert("플랜 저장 중 오류가 발생했습니다.");
+        });
+    },
     updateCurrentDay(newDay) {
-      this.currentDay = newDay; // 현재 일차 업데이트
+      this.currentDay = newDay;
     },
     addDay() {
       const nextDay = this.days.length + 1;
       this.days.push({ day: nextDay, places: [] });
-      this.currentDay = nextDay; // 새로 추가된 일차로 이동
+      this.currentDay = nextDay;
     },
-    addPlaceToCurrentDay(place) {
+    handleAddToSchedule(place) {
       const dayData = this.days.find((d) => d.day === this.currentDay);
       if (dayData) {
-        dayData.places.push(place); // 현재 일차에 장소 추가
+        dayData.places.push(place);
+        const targetPlace = this.places.find((p) => p.id === place.id);
+        if (targetPlace) targetPlace.isAdded = true;
       }
     },
+    handleRemoveFromSchedule(place) {
+      const dayData = this.days.find((d) => d.day === this.currentDay);
+      if (dayData) {
+        dayData.places = dayData.places.filter((p) => p.id !== place.id);
+        const targetPlace = this.places.find((p) => p.id === place.id);
+        if (targetPlace) targetPlace.isAdded = false;
+      }
+    },
+    async fetchPlaces() {
+      if (this.loading || this.lastPage) return;
+      this.loading = true;
+
+      try {
+        const response = await axios.get("/api/place", {
+          params: {
+            contentType: "ATTRACTION",
+            region: this.region,
+            page: this.page,
+            size: this.size,
+          },
+        });
+
+        const data = response.data.content;
+
+        if (data.length === 0) {
+          this.lastPage = true;
+        } else {
+          this.places = [
+            ...this.places,
+            ...data.map((place) => ({
+              id: place.id,
+              imageUrl: "/good_eye_deer.jpg",
+              title: place.name,
+              category: place.category || "명소",
+              address: place.address || "주소 정보 없음",
+              latitude: place.latitude || 0,
+              longitude: place.longitude || 0,
+              isAdded: false,
+            })),
+          ];
+        }
+        this.page += 1;
+      } catch (error) {
+        console.error("장소 데이터를 가져오는 중 오류가 발생했습니다:", error);
+      } finally {
+        this.loading = false;
+      }
+    },
+    fetchMorePlaces() {
+      this.fetchPlaces();
+    },
+  },
+  created() {
+    this.fetchPlaces();
   },
 };
 </script>
@@ -96,23 +205,19 @@ export default {
   height: 100vh;
   width: 100vw;
 }
-
-/* 왼쪽 사이드바 스타일 */
 .sidebar {
   width: 300px;
   padding: 20px;
   background-color: #f8f8f8;
   border-right: 1px solid #ddd;
   overflow-y: auto;
+  height: 100%;
 }
-
-/* 오른쪽: 지도 영역 */
 .map-container {
   flex-grow: 1;
   position: relative;
   background-color: #e0e0e0;
 }
-
 .map-placeholder {
   display: flex;
   align-items: center;
@@ -120,5 +225,57 @@ export default {
   height: 100%;
   color: #666;
   font-size: 18px;
+}
+.create-plan-button {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 20px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.create-plan-button:hover {
+  background-color: #45a049;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 400px;
+  text-align: center;
+}
+.modal-content h3 {
+  margin-bottom: 20px;
+}
+.modal-content label {
+  display: block;
+  margin: 10px 0;
+}
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+}
+.modal-content button {
+  margin: 10px 5px;
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
 }
 </style>

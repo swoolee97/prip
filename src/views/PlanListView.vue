@@ -48,7 +48,7 @@ export default {
       this.loading = true;
 
       try {
-        const response = await axios.get(`/plan`, {
+        const response = await axios.get(`/api/plan`, {
           params: { region: this.region, page: this.page, size: this.size },
         });
 
@@ -64,7 +64,6 @@ export default {
       }
     },
     navigateToPlanDetail(planId) {
-      console.log("@@@@@@@@@@@@@@@@@");
       this.$router.push({ name: "planDetail", params: { id: planId } }); // 상세 페이지로 이동
     },
     handleScroll() {
