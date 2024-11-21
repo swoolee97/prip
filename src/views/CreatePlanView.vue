@@ -210,9 +210,7 @@ export default {
       }
     },
     async fetchNearbyPlaces(latitude, longitude) {
-      if (this.loading) {
-        return;
-      }
+      if (this.loading || this.lastPage) return; // 중복 호출 방지
       this.loading = true;
 
       try {
@@ -227,42 +225,46 @@ export default {
         });
 
         const data = response.data.content;
+
         if (data.length === 0) {
-          this.lastPage = true;
+          this.lastPage = true; // 더 이상 데이터가 없으면 마지막 페이지로 설정
         } else {
-          this.nearbyPlaces = [
-            ...data.map((place) => ({
-              id: place.id,
-              imageUrl: "/default-image.jpg",
-              title: place.name,
-              address: place.address,
-              latitude: place.latitude,
-              longitude: place.longitude,
-              contentType: place.contentType,
-              isAdded: false,
-            })),
-          ];
+          const newPlaces = data.map((place) => ({
+            id: place.id,
+            imageUrl: "/default-image.jpg",
+            title: place.name,
+            address: place.address,
+            latitude: place.latitude,
+            longitude: place.longitude,
+            contentType: place.contentType,
+            isAdded: false,
+          }));
+
+          // 기존 nearbyPlaces에 새 데이터를 덧붙임
+          this.nearbyPlaces = [...this.nearbyPlaces, ...newPlaces];
         }
-        this.page += 1;
+        this.page += 1; // 다음 페이지로 이동
       } catch (error) {
         console.error(
           "근처 장소 데이터를 가져오는 중 오류가 발생했습니다:",
           error
         );
       } finally {
-        this.loading = false;
+        this.loading = false; // 로딩 상태 해제
       }
     },
+
     fetchMorePlaces() {
       if (this.currentTab === "search") {
-        this.fetchSearchPlaces();
+        this.fetchSearchPlaces(); // 검색 결과 불러오기
       } else if (this.currentTab === "nearby" && this.activePlace) {
         this.fetchNearbyPlaces(
           this.activePlace.latitude,
           this.activePlace.longitude
-        );
+        ); // 주변 장소 불러오기
       }
     },
+
     handlePlaceCardActivation(place) {
       if (this.activePlace?.id === place.id) {
         this.activePlace = null;
