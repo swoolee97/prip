@@ -9,10 +9,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Builder;
 import lombok.Getter;
 
 @Entity
 @Getter
+@Builder
 @Table(name = "plan_detail")
 public class PlanDetail {
 
@@ -24,7 +26,7 @@ public class PlanDetail {
     @JoinColumn(name = "plan_id")
     private Plan plan;
 
-    @Column(name = "order")
+    @Column(name = "order_index")
     private Integer order;
 
     @ManyToOne

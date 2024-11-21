@@ -4,6 +4,8 @@ import com.ssafy.prip.place.Place;
 import com.ssafy.prip.place.PlaceRepository;
 import com.ssafy.prip.plan.PlanNotFoundException;
 import com.ssafy.prip.plan.domain.Plan;
+import com.ssafy.prip.plan.domain.PlanDetail;
+import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailDto;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -43,5 +46,30 @@ public class PlanServiceImpl implements PlanService {
                 .totalDays(plan.getTotalDays())
                 .details(details)
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public void createPlan(PlanCreateRequest planCreateRequest) {
+        Plan plan = Plan.builder()
+                .title(planCreateRequest.getTitle())
+                .userId(2L)
+                .description(planCreateRequest.getDescription())
+                .totalDays(planCreateRequest.getTotalDays())
+                .region(Region.valueOf(planCreateRequest.getRegion()))
+                .isPrivate(planCreateRequest.getIsPrivate())
+                .build();
+        List<PlanDetail> planDetails = planCreateRequest.getDailyPlans()
+                .stream().map(dailyPlanDto -> {
+                    Place place = placeRepository.findById(dailyPlanDto.getPlaceId()).orElseThrow();
+                    return PlanDetail.builder()
+                            .day(dailyPlanDto.getDay())
+                            .order(dailyPlanDto.getOrder())
+                            .plan(plan)
+                            .place(place)
+                            .build();
+                }).toList();
+        planDetails.forEach(planDetail -> plan.addPlanDetail(planDetail));
+        planRepository.save(plan);
     }
 }

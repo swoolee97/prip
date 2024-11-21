@@ -1,6 +1,7 @@
 package com.ssafy.prip.plan.api;
 
 import com.ssafy.prip.plan.application.PlanService;
+import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
 import lombok.RequiredArgsConstructor;
@@ -9,13 +10,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/plan")
+@RequestMapping("/api/plan")
 public class PlanController {
 
     private final PlanService planService;
@@ -32,5 +35,11 @@ public class PlanController {
         PlanDetailResponse planDetailResponse = planService.getPlanDetails(id);
         return ResponseEntity.ok(planDetailResponse);
     }
+
+    @PostMapping
+    public void createPlan(@RequestBody PlanCreateRequest planCreateRequest) {
+        planService.createPlan(planCreateRequest);
+    }
+
 
 }

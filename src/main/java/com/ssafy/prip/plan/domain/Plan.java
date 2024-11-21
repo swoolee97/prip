@@ -1,6 +1,7 @@
 package com.ssafy.prip.plan.domain;
 
 import com.ssafy.prip.plan.enums.Region;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,10 +11,17 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Table(name = "plan")
 public class Plan {
@@ -39,6 +47,13 @@ public class Plan {
     @Column(name = "total_days")
     private Integer totalDays;
 
-    @OneToMany(mappedBy = "plan")
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.PERSIST, orphanRemoval = true)
     private List<PlanDetail> planDetails;
+
+    public void addPlanDetail(PlanDetail planDetail) {
+        if (planDetails == null) {
+            planDetails = new ArrayList<>();
+        }
+        planDetails.add(planDetail);
+    }
 }
