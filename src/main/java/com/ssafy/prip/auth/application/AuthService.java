@@ -6,9 +6,10 @@ import com.ssafy.prip.auth.dto.SignUpRequest;
 import com.ssafy.prip.auth.exception.DeletedUserException;
 import com.ssafy.prip.auth.exception.DuplicatedEmailException;
 import com.ssafy.prip.auth.exception.InvalidSignInException;
-import com.ssafy.prip.global.message.ExceptionType;
+import com.ssafy.prip.global.message.ExceptionMessage;
 import com.ssafy.prip.jwt.application.JwtProvider;
 import com.ssafy.prip.jwt.application.JwtService;
+import com.ssafy.prip.jwt.application.JwtValidator;
 import com.ssafy.prip.jwt.infrastructure.JwtRepository;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.enums.Role;
@@ -29,6 +30,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
     private final JwtService jwtService;
+    private final JwtValidator jwtValidator;
     private final JwtRepository jwtRepository;
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
 
@@ -39,7 +41,7 @@ public class AuthService {
      */
     public User signUp(SignUpRequest request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new DuplicatedEmailException(ExceptionType.EMAIL_ALREADY_REGISTERED);
+            throw new DuplicatedEmailException(ExceptionMessage.EMAIL_ALREADY_REGISTERED);
         }
 
         User newUser = User.builder()
@@ -62,30 +64,38 @@ public class AuthService {
     public SignInResponse signIn(SignInRequest request) {
         Authentication authentication = authentication(request);
         String accessToken = jwtProvider.generateAccessToken(authentication);
-        String refreshToken = jwtProvider.generateAccessToken(authentication);
+        String refreshToken = jwtProvider.generateRefreshToken(authentication);
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("없다리또"));
-
         if (user.isDeleted()) {
-            throw new DeletedUserException(ExceptionType.DELETED_USER_FAILED);
+            throw new DeletedUserException(ExceptionMessage.DELETED_USER_FAILED);
         }
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new InvalidSignInException(ExceptionType.INVALID_SIGN_IN_CREDENTIALS);
+            throw new InvalidSignInException(ExceptionMessage.INVALID_SIGN_IN_CREDENTIALS);
         }
-
+        System.out.println(user.getId());
         // Redis에 리프레시 토큰 저장
         jwtRepository.save(user.getId(), refreshToken);
 
         return SignInResponse.builder()
+                .message("로그인 성공")
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .build();
     }
 
-    //    public void logout(String token) {
-//        long expiration = jwtProvider.getExpirationTime(token); // 토큰 만료 시간 계산
-//        redisTemplate.opsForValue().set(token, "blacklisted", expiration, TimeUnit.MILLISECONDS); // Redis에 저장
-//    }
+    /*
+    로그아웃 구현
+    - 로그아웃 시도 시 token을 인자로 받음
+    - context holder에 저장된 getName() => userId를 반환하도록 설정
+    - userId 기반 redis에서 삭제
+     */
+    public void logout(String token) {
+        String userId = jwtService.extractId(token);
+        // redis에서 삭제
+        jwtRepository.deleteById(Long.valueOf(userId));
+    }
+
     private Authentication authentication(SignInRequest request) {
         Authentication authenticationToken = new UsernamePasswordAuthenticationToken(
                 request.getEmail(),

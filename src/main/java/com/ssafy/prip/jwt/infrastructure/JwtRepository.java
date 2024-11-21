@@ -22,10 +22,6 @@ public class JwtRepository {
         redisTemplate.expire(REFRESH_TOKEN_PREFIX + userId, JwtProvider.REFRESH_TOKEN_EXPIRE, TimeUnit.SECONDS);
     }
 
-    public void delete(Long userId) {
-        redisTemplate.delete(REFRESH_TOKEN_PREFIX + userId);
-    }
-
     public String findById(Long userId) {
         return valueOperations.get(REFRESH_TOKEN_PREFIX + userId);
     }

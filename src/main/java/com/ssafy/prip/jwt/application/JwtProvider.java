@@ -32,11 +32,12 @@ public class JwtProvider {
 
         Date accessTokenExpiresIn = new Date(now + expireMills);
         String token = Jwts.builder()
-                .setSubject(authentication.getName())
+                .setSubject(authentication.getName()) // userId
                 .claim("auth", authorities)
                 .setExpiration(accessTokenExpiresIn)
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
+        System.out.println(authentication.getName());
         return token;
     }
 

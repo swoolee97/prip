@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -40,15 +41,15 @@ public class AuthController {
     }
 
     // 로그아웃
-//    @PostMapping("/logout")
-//    public ResponseEntity<?> logout(@RequestHeader("Authorization") String token) {
-//        if (token == null || !token.startsWith("Bearer ")) {
-//            throw new RuntimeException("Invalid token");
-//        }
-//        String jwtToken = token.substring(7);
-//        authService.logout(jwtToken);
-//        return ResponseEntity.ok("Logged out successfully");
-//    }
+    @PostMapping("/sign-out")
+    public ResponseEntity<?> logout(@RequestHeader("Authorization") String token) {
+        if (token == null || !token.startsWith("Bearer ")) {
+            throw new RuntimeException("Invalid token");
+        }
+        String jwtToken = token.substring(7);
+        authService.logout(jwtToken);
+        return ResponseEntity.ok("Logged out successfully");
+    }
 
     // 리프레시 토큰으로 액세스 토큰 재발급
     @PostMapping("/refresh")

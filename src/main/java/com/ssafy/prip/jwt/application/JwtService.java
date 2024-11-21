@@ -38,9 +38,8 @@ public class JwtService {
         return new UsernamePasswordAuthenticationToken(principal, "", authorities);
     }
 
-    public String extractEmail(String token) {
+    public String extractId(String token) {
         Claims claims = jwtValidator.parseClaims(token);
         return claims.getSubject();
     }
 }
-
