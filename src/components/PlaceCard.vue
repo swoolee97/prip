@@ -1,5 +1,9 @@
 <template>
-  <div class="place-card">
+  <div
+    class="place-card"
+    :class="{ active: isActive }"
+    @click="activatePlaceCard"
+  >
     <img :src="place.imageUrl" alt="Place Image" class="place-image" />
     <div class="place-info">
       <div class="place-title">{{ place.title }}</div>
@@ -25,14 +29,21 @@ export default {
       type: Boolean,
       default: false,
     },
+    isActive: {
+      type: Boolean,
+      default: false,
+    },
   },
-  emits: ["add-to-schedule", "remove-from-schedule"],
+  emits: ["add-to-schedule", "remove-from-schedule", "activate-place-card"],
   methods: {
     addToSchedule() {
       this.$emit("add-to-schedule", this.place);
     },
     removeFromSchedule() {
       this.$emit("remove-from-schedule", this.place);
+    },
+    activatePlaceCard() {
+      this.$emit("activate-place-card", this.place); // 이벤트 발생
     },
   },
 };
@@ -67,5 +78,9 @@ export default {
   padding: 5px 10px;
   font-size: 16px;
   cursor: pointer;
+}
+.place-card.active {
+  background-color: #eef7ff; /* 활성화 시 배경색 변경 */
+  border-left: 5px solid #007bff; /* 활성화 표시 */
 }
 </style>

@@ -5,6 +5,7 @@
       <HeaderSearch :region="region" />
       <PlaceList
         :places="places"
+        :current-tab="currentTab"
         @add-to-schedule="handleAddToSchedule"
         @fetch-more="fetchMorePlaces"
       />
@@ -14,11 +15,12 @@
     <ScheduleList
       :days="days"
       :currentDay="currentDay"
+      :active-place="activePlace"
       @update-current-day="updateCurrentDay"
       @add-day="addDay"
       @remove-from-schedule="handleRemoveFromSchedule"
+      @activate-place-card="handlePlaceCardActivation"
     />
-
     <!-- 오른쪽: 지도 -->
     <div class="map-container">
       <div class="map-placeholder">지도 영역입니다.</div>
@@ -84,6 +86,8 @@ export default {
       isModalOpen: false, // 모달 상태
       planTitle: "", // 플랜 제목
       planDescription: "", // 플랜 설명
+      activePlace: null, // 현재 활성화된 PlaceCard를 저장
+      currentTab: "search", // 현재 탭 상태 ('search' | 'nearby')
     };
   },
   methods: {
@@ -191,6 +195,18 @@ export default {
     },
     fetchMorePlaces() {
       this.fetchPlaces();
+    },
+    handlePlaceCardActivation(place) {
+      if (this.activePlace?.id === place.id) {
+        console.log("비활성화");
+        this.activePlace = null;
+        this.currentTab = "search"; // 비활성화 시 'search'로 변경
+      } else {
+        console.log("활성화");
+        this.activePlace = place;
+        this.currentTab = "nearby"; // 활성화 시 'nearby'로 변경
+      }
+      console.log("currentTab 상태:", this.currentTab); // 상태 확인 로그
     },
   },
   created() {

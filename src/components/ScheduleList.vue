@@ -12,7 +12,9 @@
         :key="index"
         :place="place"
         :show-add-button="false"
+        :is-active="place.id === activePlace?.id"
         @remove-from-schedule="onRemoveFromSchedule"
+        @activate-place-card="onActivatePlaceCard"
       />
     </div>
   </div>
@@ -36,6 +38,11 @@ export default {
       type: Number,
       required: true,
     },
+    activePlace: {
+      // 추가
+      type: Object,
+      default: null,
+    },
   },
   emits: ["update-current-day", "add-day", "remove-from-schedule"],
   computed: {
@@ -58,6 +65,9 @@ export default {
     },
     onRemoveFromSchedule(place) {
       this.$emit("remove-from-schedule", place);
+    },
+    onActivatePlaceCard(place) {
+      this.$emit("activate-place-card", place);
     },
   },
 };
