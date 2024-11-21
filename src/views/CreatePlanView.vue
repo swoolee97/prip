@@ -23,6 +23,33 @@
     <div class="map-container">
       <div class="map-placeholder">지도 영역입니다.</div>
     </div>
+
+    <!-- 플랜 만들기 모달 -->
+    <div v-if="isModalOpen" class="modal-overlay">
+      <div class="modal-content">
+        <h3>플랜 만들기</h3>
+        <label>
+          제목:
+          <input
+            v-model="planTitle"
+            type="text"
+            placeholder="플랜 제목을 입력하세요"
+          />
+        </label>
+        <label>
+          설명:
+          <textarea
+            v-model="planDescription"
+            placeholder="플랜 설명을 입력하세요"
+          ></textarea>
+        </label>
+        <button @click="createPlan">플랜 저장</button>
+        <button @click="closeModal">닫기</button>
+      </div>
+    </div>
+
+    <!-- 플랜 만들기 버튼 -->
+    <button class="create-plan-button" @click="openModal">플랜 만들기</button>
   </div>
 </template>
 
@@ -42,35 +69,74 @@ export default {
   props: {
     region: {
       type: String,
-      required: true, // 지역 정보를 부모 컴포넌트에서 전달받음
+      required: true,
     },
   },
   data() {
     return {
-      currentDay: 1, // 현재 선택된 일차
-      days: [
-        { day: 1, places: [] }, // 초기 데이터
-      ],
-      places: [], // API에서 받아온 장소 데이터
-      page: 0, // 현재 페이지 번호
-      size: 20, // 한 번에 가져올 데이터 개수
-      loading: false, // 로딩 상태
-      lastPage: false, // 마지막 페이지 여부
+      currentDay: 1,
+      days: [{ day: 1, places: [] }],
+      places: [],
+      page: 0,
+      size: 20,
+      loading: false,
+      lastPage: false,
+      isModalOpen: false, // 모달 상태
+      planTitle: "", // 플랜 제목
+      planDescription: "", // 플랜 설명
     };
   },
   methods: {
+    openModal() {
+      this.isModalOpen = true;
+    },
+    closeModal() {
+      this.isModalOpen = false;
+    },
+    createPlan() {
+      const dailyPlans = [];
+      this.days.forEach((day) => {
+        day.places.forEach((place, index) => {
+          dailyPlans.push({
+            placeId: place.id,
+            day: day.day,
+            order: index + 1, // 순서는 1부터 시작
+          });
+        });
+      });
+
+      const requestBody = {
+        region: this.region,
+        title: this.planTitle,
+        description: this.planDescription,
+        totalDays: this.days.length,
+        isPrivate: false, // 공개 여부 (필요시 수정 가능)
+        dailyPlans,
+      };
+
+      axios
+        .post("/api/plan", requestBody)
+        .then(() => {
+          alert("플랜이 성공적으로 저장되었습니다.");
+          this.closeModal();
+        })
+        .catch((error) => {
+          console.error("플랜 저장 중 오류가 발생했습니다:", error);
+          alert("플랜 저장 중 오류가 발생했습니다.");
+        });
+    },
     updateCurrentDay(newDay) {
-      this.currentDay = newDay; // 현재 선택된 일차 업데이트
+      this.currentDay = newDay;
     },
     addDay() {
       const nextDay = this.days.length + 1;
       this.days.push({ day: nextDay, places: [] });
-      this.currentDay = nextDay; // 새로 추가된 일차로 이동
+      this.currentDay = nextDay;
     },
     handleAddToSchedule(place) {
       const dayData = this.days.find((d) => d.day === this.currentDay);
       if (dayData) {
-        dayData.places.push(place); // 현재 일차에 장소 추가
+        dayData.places.push(place);
         const targetPlace = this.places.find((p) => p.id === place.id);
         if (targetPlace) targetPlace.isAdded = true;
       }
@@ -84,7 +150,7 @@ export default {
       }
     },
     async fetchPlaces() {
-      if (this.loading || this.lastPage) return; // 중복 호출 방지
+      if (this.loading || this.lastPage) return;
       this.loading = true;
 
       try {
@@ -100,23 +166,23 @@ export default {
         const data = response.data.content;
 
         if (data.length === 0) {
-          this.lastPage = true; // 마지막 페이지 도달
+          this.lastPage = true;
         } else {
           this.places = [
             ...this.places,
             ...data.map((place) => ({
               id: place.id,
-              imageUrl: "/good_eye_deer.jpg", // 이미지 URL 기본값
+              imageUrl: "/good_eye_deer.jpg",
               title: place.name,
               category: place.category || "명소",
               address: place.address || "주소 정보 없음",
               latitude: place.latitude || 0,
               longitude: place.longitude || 0,
-              isAdded: false, // 기본값
+              isAdded: false,
             })),
           ];
         }
-        this.page += 1; // 다음 페이지로 이동
+        this.page += 1;
       } catch (error) {
         console.error("장소 데이터를 가져오는 중 오류가 발생했습니다:", error);
       } finally {
@@ -128,7 +194,7 @@ export default {
     },
   },
   created() {
-    this.fetchPlaces(); // 컴포넌트 생성 시 첫 데이터 호출
+    this.fetchPlaces();
   },
 };
 </script>
@@ -145,7 +211,7 @@ export default {
   background-color: #f8f8f8;
   border-right: 1px solid #ddd;
   overflow-y: auto;
-  height: 100%; /* 전체 높이 */
+  height: 100%;
 }
 .map-container {
   flex-grow: 1;
@@ -159,5 +225,57 @@ export default {
   height: 100%;
   color: #666;
   font-size: 18px;
+}
+.create-plan-button {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 20px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.create-plan-button:hover {
+  background-color: #45a049;
+}
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 400px;
+  text-align: center;
+}
+.modal-content h3 {
+  margin-bottom: 20px;
+}
+.modal-content label {
+  display: block;
+  margin: 10px 0;
+}
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+}
+.modal-content button {
+  margin: 10px 5px;
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
 }
 </style>
