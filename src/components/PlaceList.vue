@@ -19,7 +19,7 @@
     <!-- 탭 콘텐츠 -->
     <div class="tab-content" @scroll="handleScroll">
       <!-- 장소 검색 탭 -->
-      <div v-if="currentTab === 'search'">
+      <div>
         <PlaceCard
           v-for="place in places"
           :key="place.id"
@@ -27,11 +27,6 @@
           :show-add-button="!place.isAdded"
           @add-to-schedule="onAddToSchedule"
         />
-      </div>
-
-      <!-- 주변 장소 보기 탭 -->
-      <div v-else>
-        <p>주변 장소 보기 탭입니다. 여기에 필요한 데이터를 추가하세요!</p>
       </div>
     </div>
   </div>
@@ -58,7 +53,9 @@ export default {
   emits: ["add-to-schedule", "fetch-more", "change-tab"],
   methods: {
     onAddToSchedule(place) {
-      this.$emit("add-to-schedule", place);
+      if (!place.isAdded) {
+        this.$emit("add-to-schedule", place);
+      }
     },
     handleScroll(event) {
       const { scrollTop, scrollHeight, clientHeight } = event.target;
@@ -76,6 +73,7 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%; /* 부모 높이에 맞게 설정 */
+  overflow-y: auto; /* 스크롤 활성화 */
 }
 
 .tab-header {
@@ -103,5 +101,6 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  max-height: calc(100% - 50px); /* 탭 헤더를 제외한 영역 */
 }
 </style>

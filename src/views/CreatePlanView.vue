@@ -4,8 +4,9 @@
     <div class="sidebar">
       <HeaderSearch :region="region" />
       <PlaceList
-        :places="places"
+        :places="currentTab === 'search' ? searchPlaces : nearbyPlaces"
         :current-tab="currentTab"
+        :active-place="activePlace"
         @add-to-schedule="handleAddToSchedule"
         @fetch-more="fetchMorePlaces"
       />
@@ -21,6 +22,7 @@
       @remove-from-schedule="handleRemoveFromSchedule"
       @activate-place-card="handlePlaceCardActivation"
     />
+
     <!-- 오른쪽: 지도 -->
     <div class="map-container">
       <div class="map-placeholder">지도 영역입니다.</div>
@@ -78,7 +80,8 @@ export default {
     return {
       currentDay: 1,
       days: [{ day: 1, places: [] }],
-      places: [],
+      searchPlaces: [], // 장소 검색 탭 데이터
+      nearbyPlaces: [], // 주변 장소 탭 데이터
       page: 0,
       size: 20,
       loading: false,
@@ -141,19 +144,32 @@ export default {
       const dayData = this.days.find((d) => d.day === this.currentDay);
       if (dayData) {
         dayData.places.push(place);
-        const targetPlace = this.places.find((p) => p.id === place.id);
-        if (targetPlace) targetPlace.isAdded = true;
+
+        // 상태 업데이트
+        this.updatePlaceAddedState(place.id, true);
       }
     },
     handleRemoveFromSchedule(place) {
       const dayData = this.days.find((d) => d.day === this.currentDay);
       if (dayData) {
         dayData.places = dayData.places.filter((p) => p.id !== place.id);
-        const targetPlace = this.places.find((p) => p.id === place.id);
-        if (targetPlace) targetPlace.isAdded = false;
+
+        // 상태 업데이트
+        this.updatePlaceAddedState(place.id, false);
       }
     },
-    async fetchPlaces() {
+    updatePlaceAddedState(placeId, isAdded) {
+      // searchPlaces 업데이트
+      this.searchPlaces = this.searchPlaces.map((p) =>
+        p.id === placeId ? { ...p, isAdded } : p
+      );
+
+      // nearbyPlaces 업데이트
+      this.nearbyPlaces = this.nearbyPlaces.map((p) =>
+        p.id === placeId ? { ...p, isAdded } : p
+      );
+    },
+    async fetchSearchPlaces() {
       if (this.loading || this.lastPage) return;
       this.loading = true;
 
@@ -172,16 +188,16 @@ export default {
         if (data.length === 0) {
           this.lastPage = true;
         } else {
-          this.places = [
-            ...this.places,
+          this.searchPlaces = [
+            ...this.searchPlaces,
             ...data.map((place) => ({
               id: place.id,
-              imageUrl: "/good_eye_deer.jpg",
+              imageUrl: "/default-image.jpg",
               title: place.name,
-              category: place.category || "명소",
-              address: place.address || "주소 정보 없음",
-              latitude: place.latitude || 0,
-              longitude: place.longitude || 0,
+              address: place.address,
+              latitude: place.latitude,
+              longitude: place.longitude,
+              contentType: place.contentType,
               isAdded: false,
             })),
           ];
@@ -193,24 +209,73 @@ export default {
         this.loading = false;
       }
     },
+    async fetchNearbyPlaces(latitude, longitude) {
+      if (this.loading) {
+        return;
+      }
+      this.loading = true;
+
+      try {
+        const response = await axios.get("/api/place/nearby", {
+          params: {
+            longitude,
+            latitude,
+            region: this.region,
+            page: this.page,
+            size: this.size,
+          },
+        });
+
+        const data = response.data.content;
+        if (data.length === 0) {
+          this.lastPage = true;
+        } else {
+          this.nearbyPlaces = [
+            ...data.map((place) => ({
+              id: place.id,
+              imageUrl: "/default-image.jpg",
+              title: place.name,
+              address: place.address,
+              latitude: place.latitude,
+              longitude: place.longitude,
+              contentType: place.contentType,
+              isAdded: false,
+            })),
+          ];
+        }
+        this.page += 1;
+      } catch (error) {
+        console.error(
+          "근처 장소 데이터를 가져오는 중 오류가 발생했습니다:",
+          error
+        );
+      } finally {
+        this.loading = false;
+      }
+    },
     fetchMorePlaces() {
-      this.fetchPlaces();
+      if (this.currentTab === "search") {
+        this.fetchSearchPlaces();
+      } else if (this.currentTab === "nearby" && this.activePlace) {
+        this.fetchNearbyPlaces(
+          this.activePlace.latitude,
+          this.activePlace.longitude
+        );
+      }
     },
     handlePlaceCardActivation(place) {
       if (this.activePlace?.id === place.id) {
-        console.log("비활성화");
         this.activePlace = null;
         this.currentTab = "search"; // 비활성화 시 'search'로 변경
       } else {
-        console.log("활성화");
         this.activePlace = place;
         this.currentTab = "nearby"; // 활성화 시 'nearby'로 변경
+        this.fetchNearbyPlaces(place.latitude, place.longitude);
       }
-      console.log("currentTab 상태:", this.currentTab); // 상태 확인 로그
     },
   },
   created() {
-    this.fetchPlaces();
+    this.fetchSearchPlaces(); // 초기 검색 데이터 로드
   },
 };
 </script>

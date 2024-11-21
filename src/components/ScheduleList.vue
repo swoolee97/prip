@@ -44,7 +44,12 @@ export default {
       default: null,
     },
   },
-  emits: ["update-current-day", "add-day", "remove-from-schedule"],
+  emits: [
+    "update-current-day",
+    "add-day",
+    "remove-from-schedule",
+    "activate-place-card",
+  ],
   computed: {
     currentDayPlaces() {
       const dayData = this.days.find((d) => d.day === this.currentDay);
