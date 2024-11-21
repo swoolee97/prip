@@ -20,4 +20,9 @@ public class PlaceServiceImpl implements PlaceService {
                         pageable)
                 .map(PlaceDto::from);
     }
+
+    @Override
+    public Page<PlaceDto> getNearbyPlaces(Double latitude, Double longitude, String region, Pageable pageable) {
+        return placeRepository.findNearbyPlaces(latitude, longitude, region, pageable).map(PlaceDto::from);
+    }
 }

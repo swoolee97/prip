@@ -24,4 +24,13 @@ public class PlaceController {
         return ResponseEntity.ok(places);
     }
 
+    @GetMapping("/nearby")
+    public ResponseEntity<Page<PlaceDto>> getNearbyPlaces(@RequestParam Double longitude,
+                                                          @RequestParam Double latitude,
+                                                          @RequestParam String region,
+                                                          Pageable pageable) {
+        Page<PlaceDto> places = placeService.getNearbyPlaces(longitude, latitude, region, pageable);
+        return ResponseEntity.ok(places);
+    }
+
 }
