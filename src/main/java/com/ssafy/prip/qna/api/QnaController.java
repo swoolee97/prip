@@ -17,6 +17,9 @@ public class QnaController {
     // 전체 QnA 조회
     @GetMapping
     public ResponseEntity<List<Qna>> getAllQna() {
+        System.out.println("@@@@@@@@@@@@@@@@@");
+        List<Qna> qnas = qnaService.findAll();
+        qnas.forEach(qna -> System.out.println(qna.getContent()));
         return ResponseEntity.ok(qnaService.findAll());
     }
 
