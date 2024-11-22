@@ -225,7 +225,7 @@ export default {
         });
 
         const data = response.data.content;
-
+        console.log(data);
         if (data.length === 0) {
           this.lastPage = true; // 더 이상 데이터가 없으면 마지막 페이지로 설정
         } else {
@@ -267,11 +267,17 @@ export default {
 
     handlePlaceCardActivation(place) {
       if (this.activePlace?.id === place.id) {
+        // PlaceCard 비활성화
         this.activePlace = null;
-        this.currentTab = "search"; // 비활성화 시 'search'로 변경
+        this.currentTab = "search";
+        this.nearbyPlaces = []; // nearbyPlaces 비움
       } else {
+        // PlaceCard 활성화
         this.activePlace = place;
-        this.currentTab = "nearby"; // 활성화 시 'nearby'로 변경
+        this.currentTab = "nearby";
+        this.page = 0; // 페이지 초기화
+        this.lastPage = false; // 마지막 페이지 상태 초기화
+        this.nearbyPlaces = []; // nearbyPlaces 초기화
         this.fetchNearbyPlaces(place.latitude, place.longitude);
       }
     },
