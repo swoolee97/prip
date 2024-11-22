@@ -3,11 +3,11 @@
     <!-- 상단 여행지와 날짜 정보 -->
     <div class="header-info">
       <h2 class="location-title">{{ region }}</h2>
-      <span class="date-range">2024.11.15(금) - 2024.11.16(토)</span>
+      <!-- <span class="date-range">2024.11.15(금) - 2024.11.16(토)</span> -->
     </div>
 
     <!-- 탭 메뉴 -->
-    <div class="tabs">
+    <!-- <div class="tabs">
       <button
         :class="{ active: activeTab === 'select' }"
         @click="activeTab = 'select'"
@@ -20,7 +20,7 @@
       >
         신규 장소 등록
       </button>
-    </div>
+    </div> -->
 
     <!-- 검색 바 -->
     <div class="search-bar">

@@ -88,14 +88,11 @@ export const useAuthStore = defineStore("auth", {
           headers: {
             Authorization: `Bearer ${this.token}`, // Access Token 포함
           },
+          withCredentials: true, // 쿠키 포함
         });
 
         // 로그아웃 성공 시 Access Token 초기화
         this.token = null;
-
-        // Refresh Token 쿠키 삭제 (쿠키 만료)
-        document.cookie =
-          "refreshToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
 
         alert("로그아웃되었습니다.");
       } catch (error) {
