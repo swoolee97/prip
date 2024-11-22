@@ -16,20 +16,20 @@
     </div>
 
     <!-- 오른쪽: 지도 영역 -->
-    <div class="map-container">
-      <div class="map-placeholder">지도 영역입니다.</div>
-    </div>
+    <MapViewVue v-if="filteredPlaces.length > 0" :places="filteredPlaces" />
   </div>
 </template>
 
 <script>
 import axios from "axios";
 import PlaceList from "@/components/PlaceList.vue";
+import MapViewVue from "./MapView.vue"; // MapView 컴포넌트 불러오기
 
 export default {
   name: "PlanDetailView",
   components: {
     PlaceList,
+    MapViewVue,
   },
   props: {
     id: {
