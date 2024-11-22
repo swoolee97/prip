@@ -43,6 +43,8 @@ public class PlanServiceImpl implements PlanService {
 
         return PlanDetailResponse.builder()
                 .planId(plan.getId())
+                .title(plan.getTitle())
+                .description(plan.getDescription())
                 .totalDays(plan.getTotalDays())
                 .details(details)
                 .build();

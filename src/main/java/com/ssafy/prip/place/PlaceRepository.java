@@ -20,7 +20,7 @@ public interface PlaceRepository extends JpaRepository<Place, Integer> {
                     COS(RADIANS(:latitude)) * COS(RADIANS(p.latitude)) * 
                     COS(RADIANS(p.longitude) - RADIANS(:longitude)) + 
                     SIN(RADIANS(:latitude)) * SIN(RADIANS(p.latitude))
-                ) <= 5
+                ) <= 1
                 AND p.region = :region
             """, nativeQuery = true)
     Page<Place> findNearbyPlaces(Double longitude, Double latitude, String region, Pageable pageable);
