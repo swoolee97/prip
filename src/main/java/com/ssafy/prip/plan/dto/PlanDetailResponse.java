@@ -8,6 +8,8 @@ import lombok.Getter;
 @Builder
 public class PlanDetailResponse {
     private Long planId;
+    private String title;
+    private String description;
     private Integer totalDays;
     private List<PlanDetailDto> details;
 }
