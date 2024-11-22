@@ -23,14 +23,14 @@ public class JwtProvider {
         this.key = Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(Authentication authentication, long expireMills) {
+    public String generateAccessToken(Authentication authentication) {
         String authorities = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.joining(","));
 
         long now = (new Date()).getTime();
 
-        Date accessTokenExpiresIn = new Date(now + expireMills);
+        Date accessTokenExpiresIn = new Date(now + ACCESS_TOKEN_EXPIRE);
         String token = Jwts.builder()
                 .setSubject(authentication.getName()) // userId
                 .claim("auth", authorities)
@@ -41,13 +41,17 @@ public class JwtProvider {
         return token;
     }
 
-    public String generateAccessToken(Authentication authentication) {
-        return generateToken(authentication, ACCESS_TOKEN_EXPIRE);
+    public String generateRefreshToken(Long userId) {
+        long now = (new Date()).getTime();
+        Date refreshTokenExpiresIn = new Date(now + REFRESH_TOKEN_EXPIRE);
+
+        return Jwts.builder()
+                .setSubject(userId.toString()) // 사용자 식별자만 포함
+                .setExpiration(refreshTokenExpiresIn) // 만료 시간 설정
+                .signWith(key, SignatureAlgorithm.HS256) // 서명
+                .compact();
     }
 
-    public String generateRefreshToken(Authentication authentication) {
-        return generateToken(authentication, REFRESH_TOKEN_EXPIRE);
-    }
 
     public Key getKey() {
         return key;

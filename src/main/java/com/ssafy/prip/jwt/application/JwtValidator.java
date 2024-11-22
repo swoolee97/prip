@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import java.util.Date;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -43,5 +44,15 @@ public class JwtValidator {
         Claims claims = parseClaims(token);
         return claims.getExpiration().getTime() - System.currentTimeMillis();
     }
+
+    public boolean isTokenExpired(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            return claims.getExpiration().before(new Date());
+        } catch (ExpiredJwtException e) {
+            return true; // Expired 토큰은 항상 true 반환
+        }
+    }
+
 }
 

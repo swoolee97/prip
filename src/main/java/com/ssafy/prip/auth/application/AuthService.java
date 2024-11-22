@@ -14,10 +14,13 @@ import com.ssafy.prip.jwt.infrastructure.JwtRepository;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.enums.Role;
 import com.ssafy.prip.user.infrastructure.UserRepository;
+import java.util.Collections;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -64,16 +67,16 @@ public class AuthService {
     public SignInResponse signIn(SignInRequest request) {
         Authentication authentication = authentication(request);
         String accessToken = jwtProvider.generateAccessToken(authentication);
-        String refreshToken = jwtProvider.generateRefreshToken(authentication);
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new UsernameNotFoundException("없다리또"));
+                .orElseThrow(() -> new UsernameNotFoundException("그런 유저는 없어요. 아 있었는데? 아니요 그냥 없어요."));
+        String refreshToken = jwtProvider.generateRefreshToken(user.getId());
         if (user.isDeleted()) {
             throw new DeletedUserException(ExceptionMessage.DELETED_USER_FAILED);
         }
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidSignInException(ExceptionMessage.INVALID_SIGN_IN_CREDENTIALS);
         }
-        System.out.println(user.getId());
+
         // Redis에 리프레시 토큰 저장
         jwtRepository.save(user.getId(), refreshToken);
 
@@ -96,11 +99,59 @@ public class AuthService {
         jwtRepository.deleteById(Long.valueOf(userId));
     }
 
+    /*
+    Refresh Token으로 Access Token 재발급하는 메서드
+    - Refresh Token은 쿠키에 저장됨
+    - Refresh Token의 userId를 기반으로 Access Token을 재발급
+     */
+    public Map<String, String> refreshAccessToken(String refreshToken) {
+
+        if (!jwtValidator.validateToken(refreshToken)) {
+            throw new RuntimeException("유효하지 않은 Refresh Token입니다.");
+        }
+
+        if (jwtValidator.isTokenExpired(refreshToken)) {
+            throw new RuntimeException("Refresh Token이 만료되었습니다. 다시 로그인해주세요.");
+        }
+
+        String userId = jwtService.extractId(refreshToken);
+
+        String storedToken = jwtRepository.findById(Long.valueOf(userId));
+        if (!refreshToken.equals(storedToken)) {
+            throw new RuntimeException("저장된 Refresh Token과 일치하지 않습니다.");
+        }
+
+        Authentication authentication = authentication(userId);
+        String newAccessToken = jwtProvider.generateAccessToken(authentication);
+
+        // 6. 새 Refresh Token 생성 및 저장
+        String newRefreshToken = jwtProvider.generateRefreshToken(Long.valueOf(userId));
+        jwtRepository.save(Long.valueOf(userId), newRefreshToken);
+
+        // 7. Access Token과 Refresh Token 반환
+        return Map.of(
+                "accessToken", newAccessToken,
+                "refreshToken", newRefreshToken
+        );
+    }
+
+
     private Authentication authentication(SignInRequest request) {
         Authentication authenticationToken = new UsernamePasswordAuthenticationToken(
                 request.getEmail(),
                 request.getPassword()
         );
         return authenticationManagerBuilder.getObject().authenticate(authenticationToken);
+    }
+
+    private Authentication authentication(String userId) {
+        User user = userRepository.findById(Long.valueOf(userId))
+                .orElseThrow(() -> new UsernameNotFoundException("사용자 없음"));
+        System.out.println("@@@@@@@@@@@@@");
+        // 권한 설정 (예: ROLE_USER)
+        SimpleGrantedAuthority authority = new SimpleGrantedAuthority(user.getRole().name());
+
+        // Authentication 객체 수동 생성
+        return new UsernamePasswordAuthenticationToken(user.getId(), null, Collections.singleton(authority));
     }
 }
