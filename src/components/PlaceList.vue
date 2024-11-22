@@ -1,7 +1,7 @@
 <template>
   <div class="place-list">
-    <!-- 탭 헤더 -->
-    <div class="tab-header">
+    <!-- 탭 헤더: hideTabs가 false일 때만 표시 -->
+    <div v-if="!hideTabs" class="tab-header">
       <button
         :class="{ active: currentTab === 'search' }"
         @click="$emit('change-tab', 'search')"
@@ -18,16 +18,15 @@
 
     <!-- 탭 콘텐츠 -->
     <div class="tab-content" @scroll="handleScroll">
-      <!-- 장소 검색 탭 -->
-      <div>
-        <PlaceCard
-          v-for="place in places"
-          :key="place.id"
-          :place="place"
-          :show-add-button="!place.isAdded"
-          @add-to-schedule="onAddToSchedule"
-        />
-      </div>
+      <!-- 장소 리스트 -->
+      <PlaceCard
+        v-for="place in places"
+        :key="place.id"
+        :place="place"
+        :show-add-button="!disableAddButton && !place.isAdded"
+        :show-remove-button="!disableAddButton && place.isAdded"
+        @add-to-schedule="onAddToSchedule"
+      />
     </div>
   </div>
 </template>
@@ -48,6 +47,14 @@ export default {
     currentTab: {
       type: String,
       required: true, // 'search' 또는 'nearby'
+    },
+    hideTabs: {
+      type: Boolean,
+      default: false, // 기본값: 탭을 보이도록 설정
+    },
+    disableAddButton: {
+      type: Boolean,
+      default: false, // 기본값: 추가 버튼 활성화
     },
   },
   emits: ["add-to-schedule", "fetch-more", "change-tab"],

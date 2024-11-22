@@ -7,7 +7,12 @@
         <span>{{ currentDay }}일차</span>
         <button @click="nextDay" :disabled="currentDay === totalDays">→</button>
       </div>
-      <PlaceList :places="filteredPlaces" />
+      <!-- PlaceList에 필터링된 장소 전달 -->
+      <PlaceList
+        :places="filteredPlaces"
+        :hideTabs="true"
+        :disableAddButton="true"
+      />
     </div>
 
     <!-- 오른쪽: 지도 영역 -->
@@ -34,37 +39,38 @@ export default {
   },
   data() {
     return {
-      plan: null,
-      currentDay: 1,
-      loading: true,
+      plan: null, // API 응답 저장
+      currentDay: 1, // 현재 선택된 일차
+      loading: true, // 로딩 상태
     };
   },
   computed: {
+    // 총 일수 계산
     totalDays() {
       return this.plan?.totalDays || 0;
     },
+    // 현재 선택된 일차에 해당하는 장소 필터링
     filteredPlaces() {
       if (!this.plan) return [];
       return this.plan.details
-        .filter((detail) => detail.day === this.currentDay)
-        .sort((a, b) => a.order - b.order)
+        .filter((detail) => detail.day === this.currentDay) // 현재 일차 필터링
+        .sort((a, b) => a.order - b.order) // 순서대로 정렬
         .map((detail) => ({
           id: detail.placeId,
           title: detail.placeName,
           category: detail.category,
-          imageUrl: detail.imageUrl || "https://via.placeholder.com/50",
-          likes: Math.floor(Math.random() * 100),
-          rating: (Math.random() * 5).toFixed(1),
-          address: "제주도", // 기본 값
-          latitude: detail.latitude, // 위도 추가
-          longitude: detail.longitude, // 경도 추가
+          imageUrl: detail.imageUrl || "https://via.placeholder.com/50", // 기본 이미지 설정
+          contentType: detail.contentType,
+          longitude: detail.longitude,
+          latitude: detail.latitude,
         }));
     },
   },
   methods: {
+    // 플랜 상세 정보를 가져오는 API 호출
     async fetchPlanDetail() {
       try {
-        const response = await axios.get(`/plan/${this.id}`);
+        const response = await axios.get(`/api/plan/${this.id}`);
         this.plan = response.data;
       } catch (error) {
         console.error("플랜 상세 정보를 가져오는 중 오류 발생:", error);
@@ -84,11 +90,11 @@ export default {
     },
   },
   mounted() {
+    // 컴포넌트가 마운트되면 플랜 데이터를 가져옴
     this.fetchPlanDetail();
   },
 };
 </script>
-
 
 <style scoped>
 .main-container {

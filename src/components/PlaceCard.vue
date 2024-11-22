@@ -8,9 +8,13 @@
     <div class="place-info">
       <div class="place-title-wrapper">
         <div class="place-title">{{ place.title }}</div>
-        <span :class="contentTypeClass">{{ contentTypeText }}</span>
       </div>
-      <div class="place-address">{{ place.address }}</div>
+      <div class="place-address-wrapper">
+        <span :class="contentTypeClass" class="place-category">
+          {{ contentTypeText }}
+        </span>
+        <div class="place-address">{{ place.address }}</div>
+      </div>
     </div>
     <button v-if="showAddButton" class="add-button" @click.stop="addToSchedule">
       +
@@ -34,6 +38,10 @@ export default {
       default: false,
     },
     isActive: {
+      type: Boolean,
+      default: false,
+    },
+    showRemoveButton: {
       type: Boolean,
       default: false,
     },
@@ -79,7 +87,6 @@ export default {
 };
 </script>
 
-
 <style scoped>
 .place-card {
   display: flex;
@@ -110,7 +117,7 @@ export default {
 }
 
 .place-title-wrapper {
-  display: flex; /* 제목과 배지를 한 줄로 정렬 */
+  display: flex;
   align-items: center;
   gap: 6px; /* 제목과 배지 사이 여백 */
 }
@@ -121,18 +128,30 @@ export default {
   color: #333;
 }
 
-.place-title-wrapper span {
+/* Address와 Category 배치 */
+.place-address-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* 카테고리와 주소 사이 여백 */
+  margin-top: 4px;
+}
+
+.place-category {
   padding: 2px 6px;
-  font-size: 12px; /* 배지 글자 크기 */
+  font-size: 12px;
   border-radius: 4px;
   color: white;
+  flex-shrink: 0; /* 카테고리가 줄어들지 않게 고정 */
 }
 
 /* Address 스타일 */
 .place-address {
   font-size: 12px; /* 주소 글자 크기 */
   color: #666; /* 더 연한 색상 */
-  margin-top: 4px; /* 간격 추가 */
+  white-space: nowrap; /* 한 줄로 제한 */
+  overflow: hidden; /* 넘칠 경우 숨김 */
+  text-overflow: ellipsis; /* ...으로 표시 */
+  flex-grow: 1; /* 주소가 남은 공간을 차지 */
 }
 
 /* ContentType-specific styles */
