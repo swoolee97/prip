@@ -1,22 +1,29 @@
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath, URL } from "node:url";
 
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    vue(),
-  ],
+  plugins: [vue()],
   server: {
     proxy: {
-      '/api/plan': {
-        target: 'http://localhost:8080', // 백엔드 서버 주소
+      "/api/plan": {
+        // 계획 api
+        target: "http://localhost:8080",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/plan/, '/plan'),
+        rewrite: (path) => path.replace(/^\/plan/, "/plan"),
       },
       "/api/place": {
-        target: "http://localhost:8080", // 백엔드 서버 주소
+        target: "http://localhost:8080", // place api
+        changeOrigin: true,
+      },
+      "/api/auth": {
+        target: "http://localhost:8080", // auth api
+        changeOrigin: true,
+      },
+      "/api/qna": {
+        target: "http://localhost:8080", // qna api
         changeOrigin: true,
       },
     },
@@ -24,7 +31,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
-})
+});

@@ -1,17 +1,107 @@
 import { defineStore } from "pinia";
+import axios from "@/utils/axios"; // 기본 Axios 인스턴스
+import refreshInstance from "@/utils/refreshAxios"; // Refresh Token 전용 Axios 인스턴스
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
-    token: localStorage.getItem("token") || null,
+    token: null, // 현재 Access Token
   }),
   actions: {
-    setToken(token) {
-      this.token = token;
-      localStorage.setItem("token", token);
+    // Access Token 저장
+    setToken(accessToken) {
+      this.token = accessToken;
+      console.log("로그인 성공: Access Token 저장 완료");
     },
-    logout() {
-      this.token = null;
-      localStorage.removeItem("token");
+
+    // Access Token 만료 여부 확인
+    isTokenExpired() {
+      if (!this.token) return true;
+      const payload = JSON.parse(atob(this.token.split(".")[1]));
+      return Date.now() >= payload.exp * 1000;
+    },
+
+    // Refresh Token 존재 여부 확인
+    hasRefreshToken() {
+      return document.cookie.includes("refreshToken=");
+    },
+
+    // 최초 로그인
+    async login(signInData) {
+      try {
+        console.log("로그인 시도:", signInData);
+        const response = await axios.post("/api/auth/sign-in", signInData);
+        const { accessToken } = response.data;
+
+        // Access Token 저장
+        this.setToken(accessToken);
+        return true;
+      } catch (error) {
+        console.error("로그인 실패:", error.response?.data || error.message);
+        return false;
+      }
+    },
+
+    // Access Token 갱신
+    async refreshAccessToken() {
+      try {
+        // Refresh Token을 이용해 새로운 Access Token 발급 요청
+        const response = await refreshInstance.post("/api/auth/refresh", null, {
+          withCredentials: true, // 쿠키 전송 허용
+        });
+
+        // 새 Access Token 저장
+        const newAccessToken = response.data.accessToken;
+        this.setToken(newAccessToken);
+        console.log("Access Token 갱신 성공:", newAccessToken);
+        return newAccessToken;
+      } catch (error) {
+        console.error(
+          "Access Token 갱신 실패:",
+          error.response?.data || error.message
+        );
+        return null; // 갱신 실패 시 null 반환
+      } finally {
+        this.isRefreshing = false;
+      }
+    },
+    // 새로고침 시 초기 상태 처리
+    async initializeAuth() {
+      try {
+        console.log("새로고침: Access Token 복구 시도");
+        const newToken = await this.refreshAccessToken(); // Refresh Token으로 Access Token 갱신 시도
+        if (!newToken) {
+          // 갱신 실패 시 초기화 종료
+          console.warn("Access Token 갱신 실패: 인증 상태 유지 불가");
+          return;
+        }
+        console.log("새로고침: 인증 상태 유지 성공");
+      } catch (error) {
+        console.error("인증 초기화 실패:", error);
+      }
+    },
+
+    // 로그아웃
+    async logout() {
+      try {
+        // 서버로 로그아웃 요청 전송
+        await axios.post("/api/auth/sign-out", null, {
+          headers: {
+            Authorization: `Bearer ${this.token}`, // Access Token 포함
+          },
+        });
+
+        // 로그아웃 성공 시 Access Token 초기화
+        this.token = null;
+
+        // Refresh Token 쿠키 삭제 (쿠키 만료)
+        document.cookie =
+          "refreshToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
+
+        alert("로그아웃되었습니다.");
+      } catch (error) {
+        console.error("로그아웃 실패:", error.response?.data || error.message);
+        alert("로그아웃 중 오류가 발생했습니다.");
+      }
     },
   },
 });
