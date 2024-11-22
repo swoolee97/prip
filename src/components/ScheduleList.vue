@@ -7,27 +7,37 @@
       <button @click="addDay">+</button>
     </div>
     <div class="day-schedule">
-      <PlaceCard
-        v-for="(place, index) in currentDayPlaces"
-        :key="index"
-        :place="place"
-        :show-add-button="false"
-        :is-active="place.id === activePlace?.id"
-        @remove-from-schedule="onRemoveFromSchedule"
-        @activate-place-card="onActivatePlaceCard"
-      />
+      <!-- 드래그 앤 드롭 적용 -->
+      <draggable
+        v-model="currentDayPlaces"
+        @end="onReorder"
+        group="places"
+        animation="200"
+        ghost-class="ghost"
+      >
+        <template #item="{ element }">
+          <PlaceCard
+            :place="element"
+            :show-add-button="false"
+            :is-active="element.id === activePlace?.id"
+            @remove-from-schedule="onRemoveFromSchedule"
+            @activate-place-card="onActivatePlaceCard"
+          />
+        </template>
+      </draggable>
     </div>
   </div>
 </template>
 
-
 <script>
 import PlaceCard from "@/components/PlaceCard.vue";
+import draggable from "vuedraggable";
 
 export default {
   name: "ScheduleList",
   components: {
     PlaceCard,
+    draggable,
   },
   props: {
     days: {
@@ -49,6 +59,7 @@ export default {
     "add-day",
     "remove-from-schedule",
     "activate-place-card",
+    "update-places-order", // 순서 변경 이벤트 추가
   ],
   computed: {
     currentDayPlaces() {
@@ -73,6 +84,13 @@ export default {
     },
     onActivatePlaceCard(place) {
       this.$emit("activate-place-card", place);
+    },
+    onReorder(event) {
+      // 순서 변경 후 이벤트 발생
+      this.$emit("update-places-order", {
+        day: this.currentDay,
+        places: this.currentDayPlaces,
+      });
     },
   },
 };
