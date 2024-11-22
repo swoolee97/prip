@@ -1,6 +1,12 @@
 <template>
   <div class="map-container">
     <div ref="map" class="map-placeholder"></div>
+    <!-- 활성화된 장소 정보 표시 -->
+    <div v-if="activePlace" class="place-info-popup">
+      <h3>{{ activePlace.title }}</h3>
+      <p>카테고리: {{ activePlace.category }}</p>
+      <p>{{ activePlace.address || "주소 정보 없음" }}</p>
+    </div>
   </div>
 </template>
 
@@ -17,6 +23,7 @@ export default {
     return {
       map: null, // 카카오맵 객체
       markers: [], // 현재 지도에 표시된 마커 배열
+      activePlace: null, // 활성화된 장소 정보
     };
   },
   watch: {
@@ -27,7 +34,7 @@ export default {
           this.updateMarkers(newPlaces);
         }
       },
-      immediate: true, // 컴포넌트가 마운트될 때도 실행
+      immediate: true,
     },
   },
   mounted() {
@@ -55,7 +62,7 @@ export default {
       this.updateMarkers(this.places);
     },
     updateMarkers(places) {
-      if (!this.map) return; // map이 없으면 실행하지 않음
+      if (!this.map) return;
 
       // 기존 마커 삭제
       this.markers.forEach((marker) => marker.setMap(null));
@@ -68,6 +75,12 @@ export default {
           position: new kakao.maps.LatLng(place.latitude, place.longitude),
           title: place.title, // 마커에 툴팁 추가
         });
+
+        // 마커 클릭 이벤트 추가
+        kakao.maps.event.addListener(marker, "click", () => {
+          this.setActivePlace(place); // 활성화된 장소 업데이트
+        });
+
         this.markers.push(marker);
       });
 
@@ -78,6 +91,23 @@ export default {
           bounds.extend(new kakao.maps.LatLng(place.latitude, place.longitude));
         });
         this.map.setBounds(bounds);
+      }
+    },
+    setActivePlace(place) {
+      this.activePlace = place;
+
+      // 모든 마커의 기본 스타일 초기화
+      this.markers.forEach((marker) => marker.setZIndex(0));
+
+      // 활성화된 마커 스타일 강조
+      const activeMarker = this.markers.find(
+        (marker) =>
+          marker.getPosition().getLat() === place.latitude &&
+          marker.getPosition().getLng() === place.longitude
+      );
+
+      if (activeMarker) {
+        activeMarker.setZIndex(1); // 활성화된 마커를 앞으로 표시
       }
     },
   },
@@ -94,5 +124,28 @@ export default {
 .map-placeholder {
   width: 100%;
   height: 100%;
+}
+
+/* 활성화된 장소 정보 팝업 */
+.place-info-popup {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.place-info-popup h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.place-info-popup p {
+  margin: 0;
+  font-size: 14px;
+  color: #555;
 }
 </style>

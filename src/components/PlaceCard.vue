@@ -199,4 +199,8 @@ export default {
 .remove-button:hover {
   background-color: #d32f2f;
 }
+.place-card.active {
+  background-color: #eef7ff; /* 활성화 시 배경색 */
+  border-left: 5px solid #007bff; /* 활성화 표시 */
+}
 </style>

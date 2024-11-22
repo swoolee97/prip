@@ -12,18 +12,24 @@
         :places="filteredPlaces"
         :hideTabs="true"
         :disableAddButton="true"
+        :activePlaceId="activePlaceId"
+        @activate-place="setActivePlace"
       />
     </div>
 
     <!-- 오른쪽: 지도 영역 -->
-    <MapViewVue v-if="filteredPlaces.length > 0" :places="filteredPlaces" />
+    <MapViewVue
+      v-if="filteredPlaces.length > 0"
+      :places="filteredPlaces"
+      :activePlace="activePlace"
+    />
   </div>
 </template>
 
 <script>
 import axios from "axios";
 import PlaceList from "@/components/PlaceList.vue";
-import MapViewVue from "./MapView.vue"; // MapView 컴포넌트 불러오기
+import MapViewVue from "./DetailMapView.vue";
 
 export default {
   name: "PlanDetailView",
@@ -42,32 +48,35 @@ export default {
       plan: null, // API 응답 저장
       currentDay: 1, // 현재 선택된 일차
       loading: true, // 로딩 상태
+      activePlaceId: null, // 활성화된 장소 ID
     };
   },
   computed: {
-    // 총 일수 계산
     totalDays() {
       return this.plan?.totalDays || 0;
     },
-    // 현재 선택된 일차에 해당하는 장소 필터링
     filteredPlaces() {
       if (!this.plan) return [];
       return this.plan.details
-        .filter((detail) => detail.day === this.currentDay) // 현재 일차 필터링
-        .sort((a, b) => a.order - b.order) // 순서대로 정렬
+        .filter((detail) => detail.day === this.currentDay)
+        .sort((a, b) => a.order - b.order)
         .map((detail) => ({
           id: detail.placeId,
           title: detail.placeName,
           category: detail.category,
-          imageUrl: detail.imageUrl || "https://via.placeholder.com/50", // 기본 이미지 설정
+          imageUrl: detail.imageUrl || "https://via.placeholder.com/50",
           contentType: detail.contentType,
           longitude: detail.longitude,
           latitude: detail.latitude,
         }));
     },
+    activePlace() {
+      return this.filteredPlaces.find(
+        (place) => place.id === this.activePlaceId
+      );
+    },
   },
   methods: {
-    // 플랜 상세 정보를 가져오는 API 호출
     async fetchPlanDetail() {
       try {
         const response = await axios.get(`/api/plan/${this.id}`);
@@ -88,13 +97,16 @@ export default {
         this.currentDay++;
       }
     },
+    setActivePlace(place) {
+      this.activePlaceId = place.id; // 클릭된 장소의 ID 저장
+    },
   },
   mounted() {
-    // 컴포넌트가 마운트되면 플랜 데이터를 가져옴
     this.fetchPlanDetail();
   },
 };
 </script>
+
 
 <style scoped>
 .main-container {

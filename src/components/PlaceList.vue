@@ -26,6 +26,8 @@
         :show-add-button="!disableAddButton && !place.isAdded"
         :show-remove-button="!disableAddButton && place.isAdded"
         @add-to-schedule="onAddToSchedule"
+        @activate-place-card="$emit('activate-place', place)"
+        :isActive="place.id === activePlaceId"
       />
     </div>
   </div>
@@ -56,8 +58,12 @@ export default {
       type: Boolean,
       default: false, // 기본값: 추가 버튼 활성화
     },
+    activePlaceId: {
+      type: String,
+      default: null, // 현재 활성화된 장소 ID
+    },
   },
-  emits: ["add-to-schedule", "fetch-more", "change-tab"],
+  emits: ["add-to-schedule", "fetch-more", "change-tab", "activate-place"],
   methods: {
     onAddToSchedule(place) {
       if (!place.isAdded) {
