@@ -24,9 +24,14 @@
     />
 
     <!-- 오른쪽: 지도 -->
-    <div class="map-container">
+    <!-- <div class="map-container">
       <div class="map-placeholder">지도 영역입니다.</div>
-    </div>
+    </div> -->
+    <PlanCreateMapView
+      :places="filteredPlaces"
+      :activePlace="activePlace"
+      @activate-place="handlePlaceCardActivation"
+    />
 
     <!-- 플랜 만들기 모달 -->
     <div v-if="isModalOpen" class="modal-overlay">
@@ -62,6 +67,7 @@ import axios from "axios";
 import HeaderSearch from "@/components/HeaderSearch.vue";
 import PlaceList from "@/components/PlaceList.vue";
 import ScheduleList from "@/components/ScheduleList.vue";
+import PlanCreateMapView from "@/views/PlanCreateMapView.vue";
 
 export default {
   name: "CreatePlanView",
@@ -69,6 +75,7 @@ export default {
     HeaderSearch,
     PlaceList,
     ScheduleList,
+    PlanCreateMapView,
   },
   props: {
     region: {
@@ -92,6 +99,16 @@ export default {
       activePlace: null, // 현재 활성화된 PlaceCard를 저장
       currentTab: "search", // 현재 탭 상태 ('search' | 'nearby')
     };
+  },
+  computed: {
+    filteredPlaces() {
+      const dayData = this.days.find((d) => d.day === this.currentDay);
+      console.log(
+        "Filtered Places (after add):",
+        dayData ? dayData.places : []
+      );
+      return dayData ? dayData.places : [];
+    },
   },
   methods: {
     openModal() {
@@ -126,12 +143,19 @@ export default {
         .then(() => {
           alert("플랜이 성공적으로 저장되었습니다.");
           this.closeModal();
+
+          // 플랜 저장 성공 후 쿼리 파라미터 포함 경로로 이동
+          this.$router.push({
+            path: "/plans",
+            query: { region: this.region },
+          });
         })
         .catch((error) => {
           console.error("플랜 저장 중 오류가 발생했습니다:", error);
           alert("플랜 저장 중 오류가 발생했습니다.");
         });
     },
+
     updateCurrentDay(newDay) {
       this.currentDay = newDay;
     },
@@ -141,23 +165,35 @@ export default {
       this.currentDay = nextDay;
     },
     handleAddToSchedule(place) {
-      const dayData = this.days.find((d) => d.day === this.currentDay);
-      if (dayData) {
-        dayData.places.push(place);
+      const dayIndex = this.days.findIndex((d) => d.day === this.currentDay);
+      if (dayIndex !== -1) {
+        const updatedDays = [...this.days];
+        updatedDays[dayIndex] = {
+          ...updatedDays[dayIndex],
+          places: [...updatedDays[dayIndex].places, place],
+        };
+        this.days = updatedDays;
 
-        // 상태 업데이트
+        // Place 상태 업데이트
         this.updatePlaceAddedState(place.id, true);
       }
     },
-    handleRemoveFromSchedule(place) {
-      const dayData = this.days.find((d) => d.day === this.currentDay);
-      if (dayData) {
-        dayData.places = dayData.places.filter((p) => p.id !== place.id);
 
-        // 상태 업데이트
+    handleRemoveFromSchedule(place) {
+      const dayIndex = this.days.findIndex((d) => d.day === this.currentDay);
+      if (dayIndex !== -1) {
+        const updatedDays = [...this.days];
+        updatedDays[dayIndex] = {
+          ...updatedDays[dayIndex],
+          places: updatedDays[dayIndex].places.filter((p) => p.id !== place.id),
+        };
+        this.days = updatedDays;
+
+        // Place 상태 업데이트
         this.updatePlaceAddedState(place.id, false);
       }
     },
+
     updatePlaceAddedState(placeId, isAdded) {
       // searchPlaces 업데이트
       this.searchPlaces = this.searchPlaces.map((p) =>
@@ -169,6 +205,7 @@ export default {
         p.id === placeId ? { ...p, isAdded } : p
       );
     },
+
     async fetchSearchPlaces() {
       if (this.loading || this.lastPage) return;
       this.loading = true;
@@ -303,8 +340,8 @@ export default {
   height: 100%;
 }
 .map-container {
+  position: relative; /* 기본 위치 설정 */
   flex-grow: 1;
-  position: relative;
   background-color: #e0e0e0;
 }
 .map-placeholder {
@@ -325,7 +362,9 @@ export default {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+  z-index: 10; /* 지도 위로, 모달 아래로 설정 */
 }
+
 .create-plan-button:hover {
   background-color: #45a049;
 }
@@ -339,14 +378,18 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 100; /* 모달이 모든 요소 위로 */
 }
+
 .modal-content {
   background: white;
   padding: 20px;
   border-radius: 10px;
   width: 400px;
   text-align: center;
+  z-index: 101; /* 모달 내용이 더 위에 나타남 */
 }
+
 .modal-content h3 {
   margin-bottom: 20px;
 }

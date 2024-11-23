@@ -1,7 +1,7 @@
 // router/index.js
 import { createRouter, createWebHashHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
-import CreatePlanView from "@/views/CreatePlanView.vue";
+import CreatePlanView from "@/views/PlanCreateView.vue";
 import BoardView from "@/views/BoardView.vue";
 import AuthView from "@/views/AuthView.vue";
 import PlanListView from "@/views/PlanListView.vue";
