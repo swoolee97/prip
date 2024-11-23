@@ -9,6 +9,7 @@ import PlanDetailView from "@/views/PlanDetailView.vue";
 import QnAView from "@/views/QnAView.vue";
 import QnaForm from "@/components/QnaForm.vue";
 import BoardList from "@/components/BoardList.vue";
+import PostCreateView from "@/views/PostCreateView.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomeView },
@@ -30,7 +31,9 @@ const routes = [
   { path: "/qna", name: "QnA", component: QnAView },
   { path: "/qna/create", name: "CreateQna", component: QnaForm },
   { path: "/qna/edit/:id", name: "EditQna", component: QnaForm, props: true },
-  { path: "/festival", name: "festival" }
+  { path: "/festival", name: "festival" },
+  { path: "/board/:region", name: "RegionBoard", component: BoardList, props: true },
+  { path: "/board/:region/create", name: "PostCreateView", component: PostCreateView, props: true, },
 ];
 
 const router = createRouter({
