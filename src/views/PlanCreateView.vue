@@ -333,7 +333,7 @@ export default {
 }
 .sidebar {
   width: 300px;
-  padding: 20px;
+  /* padding: 20px; */
   background-color: #f8f8f8;
   border-right: 1px solid #ddd;
   overflow-y: auto;

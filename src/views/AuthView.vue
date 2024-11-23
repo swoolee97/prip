@@ -96,7 +96,7 @@ import axios from "@/utils/axios"; // Axios 인스턴스 가져오기
 export default {
   data() {
     return {
-      mode: "sign-in",
+      mode: "sign-in", // 현재 모드: 로그인 / 회원가입
       signInData: {
         email: "",
         password: "",
@@ -109,36 +109,43 @@ export default {
     };
   },
   methods: {
+    // 회원가입과 로그인 화면 토글
     toggle() {
       this.mode = this.mode === "sign-in" ? "sign-up" : "sign-in";
     },
+
+    // 로그인 처리
     async signIn() {
       try {
-        const response = await axios.post("/api/signIn", this.signInData);
-        const { token } = response.data;
-
         const authStore = useAuthStore();
-        authStore.setToken(token);
 
-        alert("로그인 성공!");
-        this.$router.push("/home"); // 로그인 후 이동할 페이지 설정
+        const success = await authStore.login(this.signInData);
+        if (success) {
+          alert("로그인 성공!");
+          this.$router.push("/"); // 메인 페이지로 이동
+        } else {
+          alert("로그인에 실패했습니다.");
+        }
       } catch (error) {
-        alert("로그인 실패: " + (error.response?.data?.message || "오류 발생"));
+        console.error(error);
       }
     },
+
+    // 회원가입 처리
     async signUp() {
       try {
-        await axios.post("/api/signUp", this.signUpData);
-        alert("회원가입 성공! 로그인하세요.");
-        this.toggle();
+        await axios.post("/api/auth/sign-up", this.signUpData);
+        alert("회원가입 성공! 로그인 화면으로 이동합니다.");
+        this.toggle(); // 로그인 화면으로 전환
       } catch (error) {
-        alert(
-          "회원가입 실패: " + (error.response?.data?.message || "오류 발생")
-        );
+        console.error("회원가입 실패:", error);
+        alert("회원가입 중 오류가 발생했습니다.");
       }
     },
   },
+
   mounted() {
+    // 페이지 진입 시 기본 화면 설정 (로그인)
     setTimeout(() => {
       this.mode = "sign-in";
     }, 200);
