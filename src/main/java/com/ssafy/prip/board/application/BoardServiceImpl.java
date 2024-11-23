@@ -32,8 +32,8 @@ public class BoardServiceImpl implements BoardService {
                 .user(user)
                 .title(createBoardRequest.getTitle())
                 .content(createBoardRequest.getContent())
+                .region(Region.valueOf(createBoardRequest.getRegion()))
                 .build();
-
         boardRepository.save(board);
     }
 }
