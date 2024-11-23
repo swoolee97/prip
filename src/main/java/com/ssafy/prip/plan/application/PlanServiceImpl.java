@@ -1,7 +1,7 @@
 package com.ssafy.prip.plan.application;
 
-import com.ssafy.prip.place.Place;
-import com.ssafy.prip.place.PlaceRepository;
+import com.ssafy.prip.place.domain.Place;
+import com.ssafy.prip.place.infrastructure.PlaceRepository;
 import com.ssafy.prip.plan.PlanNotFoundException;
 import com.ssafy.prip.plan.domain.Plan;
 import com.ssafy.prip.plan.domain.PlanDetail;

@@ -1,5 +1,7 @@
-package com.ssafy.prip.place;
+package com.ssafy.prip.place.api;
 
+import com.ssafy.prip.place.application.PlaceService;
+import com.ssafy.prip.place.dto.PlaceDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

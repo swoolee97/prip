@@ -1,6 +1,6 @@
 package com.ssafy.prip.plan.domain;
 
-import com.ssafy.prip.place.Place;
+import com.ssafy.prip.place.domain.Place;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

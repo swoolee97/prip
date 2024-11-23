@@ -1,5 +1,7 @@
-package com.ssafy.prip.place;
+package com.ssafy.prip.place.application;
 
+import com.ssafy.prip.place.dto.PlaceDto;
+import com.ssafy.prip.place.infrastructure.PlaceRepository;
 import com.ssafy.prip.plan.enums.ContentType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

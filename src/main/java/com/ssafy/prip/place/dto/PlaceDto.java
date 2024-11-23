@@ -1,5 +1,6 @@
-package com.ssafy.prip.place;
+package com.ssafy.prip.place.dto;
 
+import com.ssafy.prip.place.domain.Place;
 import java.math.BigDecimal;
 import lombok.AccessLevel;
 import lombok.Builder;
