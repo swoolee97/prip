@@ -9,12 +9,12 @@
         v-for="region in regions"
         :key="region.englishName"
         class="region-card"
-        @click="goToRegion(region.englishName)"
+        @click="goToRegion(region.title)"
       >
-        <img :src="region.image" alt="Region Image" class="region-image" />
+        <img :src="region.imageUrl" alt="Region Image" class="region-image" />
         <div class="region-info">
-          <h3 class="region-name">{{ region.koreanName }}</h3>
-          <p class="region-english">{{ region.englishName }}</p>
+          <h3 class="region-name">{{ region.title }}</h3>
+          <p class="region-english">{{ region.location }}</p>
         </div>
       </div>
     </div>
@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import regions from "@/data/boardRegions.js";
+import regions from "@/data/regions.js";
 
 export default {
   name: "BoardView",

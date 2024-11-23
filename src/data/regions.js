@@ -36,34 +36,10 @@ export default [
     isNew: true,
   },
   {
-    title: "GEOJE",
-    location: "대한민국 거제",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: false,
-  },
-  {
-    title: "NAMWON",
-    location: "대한민국 남원",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: false,
-  },
-  {
     title: "JEONJU",
     location: "대한민국 전주",
     imageUrl: "/images/good_eye_deer.jpg",
     isNew: true,
-  },
-  {
-    title: "POHANG",
-    location: "대한민국 포항",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: false,
-  },
-  {
-    title: "DAEJEON",
-    location: "대한민국 대전",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: false,
   },
   {
     title: "INCHEON",
@@ -84,12 +60,6 @@ export default [
     isNew: false,
   },
   {
-    title: "MOKPO",
-    location: "대한민국 목포",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: true,
-  },
-  {
     title: "ANDONG",
     location: "대한민국 안동",
     imageUrl: "/images/good_eye_deer.jpg",
@@ -98,30 +68,6 @@ export default [
   {
     title: "ULLEUNGDO",
     location: "대한민국 울릉도",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: true,
-  },
-  {
-    title: "JECHEON",
-    location: "대한민국 제천",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: false,
-  },
-  {
-    title: "GAPYEONG",
-    location: "대한민국 가평",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: true,
-  },
-  {
-    title: "SUWON",
-    location: "대한민국 수원",
-    imageUrl: "/images/good_eye_deer.jpg",
-    isNew: false,
-  },
-  {
-    title: "YEONGWOL",
-    location: "대한민국 영월",
     imageUrl: "/images/good_eye_deer.jpg",
     isNew: true,
   },

@@ -8,13 +8,13 @@ import PlanListView from "@/views/PlanListView.vue";
 import PlanDetailView from "@/views/PlanDetailView.vue";
 import QnAView from "@/views/QnAView.vue";
 import QnaForm from "@/components/QnaForm.vue";
+import BoardList from "@/components/BoardList.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomeView },
   { path: "/board", name: "Board", component: BoardView },
   { path: "/auth", name: "Auth", component: AuthView },
   { path: "/plans", name: "plans", component: PlanListView }, // 쿼리 파라미터로 지역 처리
-
   {
     path: "/create-plan/:region",
     name: "createPlanView",
