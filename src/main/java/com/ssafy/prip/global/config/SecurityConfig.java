@@ -28,8 +28,10 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable) // CSRF 비활성화
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/**").permitAll()
+                        .requestMatchers("/api/festival").permitAll()
                         .requestMatchers("/api/login", "/api/register").permitAll() // 로그인, 회원가입 허용
                         .requestMatchers("/api/auth/logout", "/api/users/**")
+
                         .authenticated() // 로그아웃, users 하위 api는 인증 필요
                         .anyRequest().authenticated() // 나머지 요청 인증 필요
                 )
