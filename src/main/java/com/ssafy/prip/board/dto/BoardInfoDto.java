@@ -13,6 +13,7 @@ public class BoardInfoDto {
     private Long writerId;
     private String writerNickname;
     private String title;
+    private Integer likes;
     private LocalDateTime createdAt;
 
     public static BoardInfoDto from(Board board) {
@@ -23,6 +24,7 @@ public class BoardInfoDto {
                 .writerId(writer.getId())
                 .writerNickname(writer.getNickname())
                 .title(board.getTitle())
+                .likes(board.getLikes())
                 .createdAt(board.getCreatedAt())
                 .build();
     }

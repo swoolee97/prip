@@ -1,14 +1,19 @@
 package com.ssafy.prip.board.api;
 
 import com.ssafy.prip.board.application.BoardService;
+import com.ssafy.prip.board.dto.BoardDetailResponse;
 import com.ssafy.prip.board.dto.BoardInfoDto;
+import com.ssafy.prip.board.dto.BoardLikeRequest;
 import com.ssafy.prip.board.dto.CreateBoardRequest;
+import com.ssafy.prip.board.dto.UpdateBoardRequest;
 import com.ssafy.prip.global.dto.BaseResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,6 +38,24 @@ public class BoardController {
         return ResponseEntity.ok(BaseResponse.builder()
                 .message("글 등록 성공")
                 .build());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<BoardDetailResponse> getBoardDetail(@PathVariable Long id) {
+        return ResponseEntity.ok(boardService.getBoardDetail(id));
+    }
+
+    @PostMapping("/{id}/like")
+    public ResponseEntity<Void> likeBoard(@RequestBody BoardLikeRequest boardLikeRequest) {
+        boardService.toggleLike(boardLikeRequest.getId());
+        return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> updateBoardDetail(@PathVariable Long id,
+                                                  @RequestBody UpdateBoardRequest updateBoardRequest) {
+        boardService.updateBoardDetail(id, updateBoardRequest);
+        return ResponseEntity.ok().build();
     }
 
 }

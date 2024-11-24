@@ -1,5 +1,6 @@
 package com.ssafy.prip.plan.application;
 
+import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.place.domain.Place;
 import com.ssafy.prip.place.infrastructure.PlaceRepository;
 import com.ssafy.prip.plan.PlanNotFoundException;
@@ -11,6 +12,7 @@ import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
 import com.ssafy.prip.plan.enums.Region;
 import com.ssafy.prip.plan.infrastructure.PlanRepository;
+import com.ssafy.prip.user.domain.User;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -22,13 +24,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class PlanServiceImpl implements PlanService {
 
+    private final UserDetailsServiceImpl userDetailsService;
     private final PlanRepository planRepository;
     private final PlaceRepository placeRepository;
 
     @Override
     public Page<PlanInfoDto> findPlansByRegion(String regionName, Pageable pageable) {
         Region region = Region.valueOf(regionName);
-        Page<Plan> plans = planRepository.findPlansByRegionAndIsPrivateFalse(region, pageable);
+        Page<Plan> plans = planRepository.findPlansByRegionAndIsPrivateFalseOrderByIdDesc(region, pageable);
         return plans.map(PlanInfoDto::from);
     }
 
@@ -53,9 +56,11 @@ public class PlanServiceImpl implements PlanService {
     @Override
     @Transactional
     public void createPlan(PlanCreateRequest planCreateRequest) {
+        User user = userDetailsService.getUserByContextHolder();
+        System.out.println(user);
         Plan plan = Plan.builder()
                 .title(planCreateRequest.getTitle())
-                .userId(2L)
+                .user(user)
                 .description(planCreateRequest.getDescription())
                 .totalDays(planCreateRequest.getTotalDays())
                 .region(Region.valueOf(planCreateRequest.getRegion()))

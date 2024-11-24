@@ -23,7 +23,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException {
-        com.ssafy.prip.user.domain.User user = userRepository.findById(Long.valueOf(userId))
+        com.ssafy.prip.user.domain.User user = userRepository.findByEmail(userId)
                 .orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND_EXCEPTION_MESSAGE));
         // ID를 Principal로 설정 => 조회를 email이 아닌 id로 하고 싶음
         return new User(user.getId().toString(), user.getPassword(), getAuthorities(user));
@@ -37,7 +37,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public com.ssafy.prip.user.domain.User getUserByContextHolder() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         UserDetails userDetails = (UserDetails) principal;
-        return userRepository.findByEmail(userDetails.getUsername())
+        return userRepository.findById(Long.valueOf(userDetails.getUsername()))
                 .orElseThrow(() -> new UsernameNotFoundException(USER_NOT_FOUND_EXCEPTION_MESSAGE));
     }
 
