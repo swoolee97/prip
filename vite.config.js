@@ -34,6 +34,10 @@ export default defineConfig({
         target: "http://localhost:8080", // user api
         changeOrigin: true,
       },
+      "/api/festival": {
+        target: "http://localhost:8080", // 백엔드 서버 주소
+        changeOrigin: true,
+      },
     },
     historyApiFallback: true, // 히스토리 모드 지원
   },

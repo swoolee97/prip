@@ -3,6 +3,12 @@
     <h1 class="board-title">{{ regionName }} 게시판</h1>
     <p class="board-subtitle">해당 지역에서 소통과 정보를 나누세요.</p>
 
+    <!-- 등록하기 버튼 -->
+    <div class="board-actions">
+      <button class="create-post-button" @click="goToCreatePost">
+        글 등록하기
+      </button>
+    </div>
     <!-- 게시판 테이블 -->
     <table class="board-table">
       <thead>
@@ -105,6 +111,7 @@ export default {
             size: 10,
           },
         });
+        console.log(response.data);
         this.boards = response.data;
       } catch (error) {
         console.error("게시글을 가져오는 중 오류가 발생했습니다.", error);
@@ -131,6 +138,9 @@ export default {
         month: "2-digit",
         day: "2-digit",
       });
+    },
+    goToCreatePost() {
+      this.$router.push(`/board/${this.regionName}/create`);
     },
   },
   created() {
@@ -217,5 +227,23 @@ export default {
 
 .pagination span:hover {
   background-color: #e9ecef;
+}
+.board-actions {
+  margin-bottom: 1rem;
+  text-align: right;
+}
+
+.create-post-button {
+  padding: 0.5rem 1rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.create-post-button:hover {
+  background-color: #0056b3;
 }
 </style>
