@@ -17,14 +17,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicInsert;
 
 @Entity
 @Table(name = "board")
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@DynamicInsert
 @Builder
 public class Board {
 
@@ -42,17 +43,34 @@ public class Board {
     @Column(name = "content", length = 255)
     private String content;
 
-    @Column(name = "created_at", updatable = false, nullable = false)
+    @Column(name = "created_at", updatable = false)
+    @CreationTimestamp
     private LocalDateTime createdAt;
 
     @Column(name = "last_modified_at")
     private LocalDateTime lastModifiedAt;
 
-    @Column(name = "deleted", nullable = false)
-    private Boolean deleted = false;
+    @Column(name = "deleted")
+    private Boolean deleted;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "region", length = 10)
     private Region region;
+
+    @Column(name = "likes")
+    private Integer likes;
+
+    public void plusLike() {
+        likes++;
+    }
+
+    public void minusLike() {
+        likes--;
+    }
+
+    public void update(String title, String content) {
+        this.title = title;
+        this.content = content;
+    }
 
 }

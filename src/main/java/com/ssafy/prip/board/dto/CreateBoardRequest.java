@@ -6,4 +6,5 @@ import lombok.Getter;
 public class CreateBoardRequest {
     private String title;
     private String content;
+    private String region;
 }
