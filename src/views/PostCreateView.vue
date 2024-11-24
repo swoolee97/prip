@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import axios from "axios";
+import axios from "@/utils/authAxios"; // Axios 인스턴스 가져오기
 
 export default {
   name: "PostCreateView",

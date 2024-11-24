@@ -38,6 +38,19 @@ export default defineConfig({
         target: "http://localhost:8080", // 백엔드 서버 주소
         changeOrigin: true,
       },
+      '/api/board': {
+        target: 'http://localhost:8080', // 백엔드 서버 주소
+        changeOrigin: true,
+      },
+      '/api/festival': {
+        target: 'http://localhost:8080', // 백엔드 서버 주소
+        changeOrigin: true,
+      },
+      "/api": {
+        target: "http://localhost:8080", // 백엔드 서버 주소
+        changeOrigin: true,
+        // rewrite: (path) => path.replace(/^\/api/, ""), // '/api' 접두사를 제거하고 백엔드로 전달
+      },
     },
     historyApiFallback: true, // 히스토리 모드 지원
   },

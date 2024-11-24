@@ -13,6 +13,8 @@ import PostCreateView from "@/views/PostCreateView.vue";
 import FestivalView from "@/views/FestivalView.vue";
 import MyPageView from "@/views/MyPageView.vue";
 import ProfileView from "@/views/ProfileView.vue";
+import BoardDetailView from "@/views/BoardDetailView.vue";
+import EditPostView from "@/views/EditPostView.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomeView },
@@ -49,6 +51,8 @@ const routes = [
   { path: "/festival", name: "festival", component: FestivalView },
   { path: "/mypage", name: "mypage", component: MyPageView },
   { path: "/profile", name: "profile", component: ProfileView },
+  { path: "/board/:region/detail/:postId", name: "BoardDetailView", component: BoardDetailView, props: true, },
+  { path: "/board/:region/edit/:postId", name: "EditPostView", component: EditPostView, props: true, },
 ];
 
 const router = createRouter({

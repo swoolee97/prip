@@ -108,5 +108,10 @@ export const useAuthStore = defineStore("auth", {
           headers: {
             Authorization: `Bearer ${this.token}`, // Access Token 포함
           },
-  },
+        })
+      } catch {
+
+      }
+    }
+  }
 });
