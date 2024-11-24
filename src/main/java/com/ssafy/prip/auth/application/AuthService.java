@@ -66,9 +66,14 @@ public class AuthService {
      */
     public SignInResponse signIn(SignInRequest request) {
         Authentication authentication = authentication(request);
-        String accessToken = jwtProvider.generateAccessToken(authentication);
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("그런 유저는 없어요. 아 있었는데? 아니요 그냥 없어요."));
+        Authentication userIdAuthentication = new UsernamePasswordAuthenticationToken(
+                user.getId().toString(),
+                null,
+                authentication.getAuthorities()
+        );
+        String accessToken = jwtProvider.generateAccessToken(userIdAuthentication);
         String refreshToken = jwtProvider.generateRefreshToken(user.getId());
         if (user.isDeleted()) {
             throw new DeletedUserException(ExceptionMessage.DELETED_USER_FAILED);
@@ -147,7 +152,6 @@ public class AuthService {
     private Authentication authentication(String userId) {
         User user = userRepository.findById(Long.valueOf(userId))
                 .orElseThrow(() -> new UsernameNotFoundException("사용자 없음"));
-        System.out.println("@@@@@@@@@@@@@");
         // 권한 설정 (예: ROLE_USER)
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority(user.getRole().name());
 

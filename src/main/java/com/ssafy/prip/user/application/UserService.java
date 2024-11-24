@@ -14,7 +14,7 @@ public class UserService {
 
     @Transactional
     public void deleteUser() {
-        User user = userDetailsService.getMemberByContextHolder();
+        User user = userDetailsService.getUserByContextHolder();
         user.delete();
     }
 
