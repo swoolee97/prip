@@ -47,7 +47,6 @@ public class AuthController {
     // 회원가입
     @PostMapping("/sign-up")
     public ResponseEntity<?> signUp(@RequestBody SignUpRequest request) {
-        log.info("@@@@@@@@@@@@@");
         User user = authService.signUp(request);
         log.info(" 회원가입 시도 ........... getUser : " + user.toString());
         return ResponseEntity.ok("User registered successfully");
@@ -92,7 +91,7 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<?> refreshAccessToken(HttpServletRequest request, HttpServletResponse response) {
         // HttpOnly 쿠키에서 Refresh Token 추출
-        System.out.println("=================");
+        System.out.println("리프레시리프레시액세스토큰을리프레시리프레시");
         String refreshToken = getCookieValue(request, "refreshToken");
         if (refreshToken == null || refreshToken.isEmpty()) {
             return ResponseEntity.status(400).body(Map.of("error", "Refresh Token is missing"));
