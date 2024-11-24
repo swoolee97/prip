@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import axios from "@/utils/axios"; // 기본 Axios 인스턴스
+import axios from "@/utils/authAxios"; // 기본 Axios 인스턴스
 import refreshInstance from "@/utils/refreshAxios"; // Refresh Token 전용 Axios 인스턴스
 
 export const useAuthStore = defineStore("auth", {
@@ -100,5 +100,13 @@ export const useAuthStore = defineStore("auth", {
         alert("로그아웃 중 오류가 발생했습니다.");
       }
     },
+
+    // 마이페이지 정보 조회
+    async fetchMyInfo() {
+      try {
+        const response = await axios.get("/api/mypage", {
+          headers: {
+            Authorization: `Bearer ${this.token}`, // Access Token 포함
+          },
   },
 });

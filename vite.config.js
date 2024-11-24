@@ -26,14 +26,14 @@ export default defineConfig({
         target: "http://localhost:8080", // qna api
         changeOrigin: true,
       },
-      "/api/qna": {
-        target: "http://localhost:8080", // 백엔드 서버 주소
+      "/api/board": {
+        target: "http://localhost:8080", // board api
         changeOrigin: true,
       },
-      '/api/board': {
-        target: 'http://localhost:8080', // 백엔드 서버 주소
+      "/api/user": {
+        target: "http://localhost:8080", // user api
         changeOrigin: true,
-      }
+      },
     },
     historyApiFallback: true, // 히스토리 모드 지원
   },
