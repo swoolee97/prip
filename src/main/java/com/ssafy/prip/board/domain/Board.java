@@ -57,4 +57,20 @@ public class Board {
     @Column(name = "region", length = 10)
     private Region region;
 
+    @Column(name = "likes")
+    private Integer likes;
+
+    public void plusLike() {
+        likes++;
+    }
+
+    public void minusLike() {
+        likes--;
+    }
+
+    public void update(String title, String content) {
+        this.title = title;
+        this.content = content;
+    }
+
 }
