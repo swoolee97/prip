@@ -1,6 +1,6 @@
 <template>
   <div class="detail-container">
-    <!-- 제목 섹션 -->
+    <!-- 기존 게시글 내용 -->
     <div class="detail-header">
       <h1 class="detail-title">{{ post.title }}</h1>
       <div class="detail-meta">
@@ -12,13 +12,9 @@
         </span>
       </div>
     </div>
-
-    <!-- 콘텐츠 섹션 -->
     <div class="detail-content">
       <p>{{ post.content }}</p>
     </div>
-
-    <!-- 버튼 섹션 -->
     <div class="detail-actions">
       <button
         @click="likePost"
@@ -29,6 +25,54 @@
       </button>
       <button v-if="post.isWriter" @click="editPost">✏️ 수정</button>
       <button v-if="post.isWriter" @click="deletePost">🗑️ 삭제</button>
+    </div>
+
+    <!-- 댓글 입력란 -->
+    <div class="comment-input">
+      <textarea
+        v-model="newComment"
+        placeholder="댓글을 입력하세요..."
+        rows="3"
+      ></textarea>
+      <button @click="createComment">댓글 작성</button>
+    </div>
+
+    <!-- 댓글 목록 -->
+    <div class="comment-list">
+      <h2>댓글 ({{ comments.totalElements }})</h2>
+      <div
+        v-for="comment in comments.content"
+        :key="comment.id"
+        class="comment"
+      >
+        <div class="comment-header">
+          <span class="comment-writer">{{ comment.writerNickname }}</span>
+          <span class="comment-time">
+            {{ formatDate(comment.createdAt) }}
+            <span v-if="comment.lastModifiedAt">(수정됨)</span>
+          </span>
+        </div>
+        <div class="comment-body">
+          <p>{{ comment.content }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 페이징 처리 -->
+    <div class="pagination">
+      <button
+        :disabled="comments.first"
+        @click="fetchComments(comments.number - 1)"
+      >
+        이전
+      </button>
+      <span>{{ comments.number + 1 }} / {{ comments.totalPages }}</span>
+      <button
+        :disabled="comments.last"
+        @click="fetchComments(comments.number + 1)"
+      >
+        다음
+      </button>
     </div>
   </div>
 </template>
@@ -54,32 +98,68 @@ export default {
         lastModifiedAt: null,
         isWriter: false,
       },
+      comments: {
+        content: [],
+        totalElements: 0,
+        number: 0,
+        totalPages: 0,
+        first: true,
+        last: true,
+      },
+      newComment: "",
       isLiking: false,
     };
   },
   methods: {
     async fetchPost() {
       try {
-        const response = await axios.get(`/api/board/${this.postId}`);
+        const response = await authAxios.get(`/api/board/${this.postId}`);
         this.post = response.data;
       } catch (error) {
         console.error("게시글을 불러오는 중 오류가 발생했습니다.", error);
       }
     },
+    async fetchComments(page = 0) {
+      try {
+        const response = await axios.get("/api/comment", {
+          params: {
+            boardId: this.postId,
+            page,
+          },
+        });
+        this.comments = response.data;
+      } catch (error) {
+        console.error("댓글을 불러오는 중 오류가 발생했습니다.", error);
+      }
+    },
+    async createComment() {
+      if (!this.newComment.trim()) {
+        alert("댓글 내용을 입력하세요.");
+        return;
+      }
+      try {
+        await authAxios.post("/api/comment", {
+          boardId: this.postId,
+          content: this.newComment,
+        });
+        this.newComment = "";
+        this.fetchComments(); // 댓글 작성 후 목록 갱신
+      } catch (error) {
+        alert("댓글 작성 중 오류가 발생했습니다.");
+        console.error("Error creating comment:", error);
+      }
+    },
     async likePost() {
       try {
         this.isLiking = true;
-        // 요청 경로에 ID 포함 및 요청 본문 전달
         const response = await authAxios.post(
           `/api/board/${this.post.id}/like`,
           {
             id: this.post.id,
           }
         );
-
-        // 상태 업데이트
-        this.post.liked = !this.post.liked; // 토글 상태 변경
-        this.post.likes += this.post.liked ? 1 : -1; // 좋아요 숫자 업데이트
+        this.post.liked = !this.post.liked;
+        this.post.likes += this.post.liked ? 1 : -1;
       } catch (error) {
         alert("로그인 후 이용해주세요");
         console.error("Error liking post:", error);
@@ -87,9 +167,10 @@ export default {
         this.isLiking = false;
       }
     },
-
     editPost() {
-      this.$router.push(`/board/${this.post.region}/edit/${this.post.id}`);
+      this.$router.push(
+        `/board/${this.$route.params.region}/edit/${this.postId}`
+      );
     },
     async deletePost() {
       if (confirm("정말로 삭제하시겠습니까?")) {
@@ -112,17 +193,14 @@ export default {
         minute: "2-digit",
       });
     },
-    editPost() {
-      this.$router.push(
-        `/board/${this.$route.params.region}/edit/${this.postId}`
-      );
-    },
   },
   created() {
     this.fetchPost();
+    this.fetchComments(); // 댓글 목록 초기화
   },
 };
 </script>
+
 
 <style scoped>
 /* 전체 컨테이너 */
@@ -206,5 +284,88 @@ export default {
 .detail-actions button:not(.liked) {
   background-color: #f4f4f4;
   color: #333;
+}
+/* 댓글 입력란 */
+.comment-input {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.comment-input textarea {
+  resize: none;
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 0.5rem;
+}
+
+.comment-input button {
+  align-self: flex-end;
+  padding: 0.5rem 1rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.comment-input button:hover {
+  background-color: #0056b3;
+}
+
+/* 댓글 목록 */
+.comment-list {
+  margin-top: 2rem;
+}
+
+.comment {
+  border-bottom: 1px solid #eee;
+  padding: 1rem 0;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.comment-writer {
+  font-weight: bold;
+}
+
+.comment-time {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.comment-body {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* 페이징 처리 */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pagination button {
+  padding: 0.5rem 1rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  background-color: #ddd;
+  color: #aaa;
+  cursor: not-allowed;
 }
 </style>

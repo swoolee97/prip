@@ -64,6 +64,7 @@
 
 <script>
 import axios from "axios";
+import authAxios from "@/utils/authAxios";
 import HeaderSearch from "@/components/HeaderSearch.vue";
 import PlaceList from "@/components/PlaceList.vue";
 import ScheduleList from "@/components/ScheduleList.vue";
@@ -138,7 +139,7 @@ export default {
         dailyPlans,
       };
 
-      axios
+      authAxios
         .post("/api/plan", requestBody)
         .then(() => {
           alert("플랜이 성공적으로 저장되었습니다.");
