@@ -1,5 +1,6 @@
-package com.ssafy.prip.place;
+package com.ssafy.prip.place.application;
 
+import com.ssafy.prip.place.dto.PlaceDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
