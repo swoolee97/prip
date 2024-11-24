@@ -1,5 +1,6 @@
-package com.ssafy.prip.place;
+package com.ssafy.prip.place.infrastructure;
 
+import com.ssafy.prip.place.domain.Place;
 import com.ssafy.prip.plan.enums.ContentType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

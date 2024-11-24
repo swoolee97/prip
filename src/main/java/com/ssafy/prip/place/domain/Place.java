@@ -1,4 +1,4 @@
-package com.ssafy.prip.place;
+package com.ssafy.prip.place.domain;
 
 import com.ssafy.prip.plan.enums.ContentType;
 import jakarta.persistence.Column;
