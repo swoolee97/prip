@@ -26,16 +26,16 @@ export default defineConfig({
         target: "http://localhost:8080", // qna api
         changeOrigin: true,
       },
-      "/api/qna": {
+      "/api/board": {
+        target: "http://localhost:8080", // board api
+        changeOrigin: true,
+      },
+      "/api/user": {
+        target: "http://localhost:8080", // user api
+        changeOrigin: true,
+      },
+      "/api/festival": {
         target: "http://localhost:8080", // 백엔드 서버 주소
-        changeOrigin: true,
-      },
-      '/api/board': {
-        target: 'http://localhost:8080', // 백엔드 서버 주소
-        changeOrigin: true,
-      },
-      '/api/festival': {
-        target: 'http://localhost:8080', // 백엔드 서버 주소
         changeOrigin: true,
       },
     },

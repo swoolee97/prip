@@ -1,6 +1,5 @@
 <template>
   <div id="container" :class="['container', mode]">
-    <!-- FORM SECTION -->
     <div class="row">
       <!-- SIGN UP -->
       <div class="col align-items-center flex-col sign-up">
@@ -44,23 +43,28 @@
       <div class="col align-items-center flex-col sign-in">
         <div class="form-wrapper align-items-center">
           <div class="form sign-in">
-            <div class="input-group">
-              <i class="bx bxs-user"></i>
-              <input
-                v-model="signInData.email"
-                type="email"
-                placeholder="Email"
-              />
-            </div>
-            <div class="input-group">
-              <i class="bx bxs-lock-alt"></i>
-              <input
-                v-model="signInData.password"
-                type="password"
-                placeholder="Password"
-              />
-            </div>
-            <button @click="signIn">로그인</button>
+            <!-- Enter 이벤트 연결 -->
+            <form @submit.prevent="signIn">
+              <div class="input-group">
+                <i class="bx bxs-user"></i>
+                <input
+                  v-model="signInData.email"
+                  type="email"
+                  placeholder="Email"
+                  required
+                />
+              </div>
+              <div class="input-group">
+                <i class="bx bxs-lock-alt"></i>
+                <input
+                  v-model="signInData.password"
+                  type="password"
+                  placeholder="Password"
+                  required
+                />
+              </div>
+              <button type="submit">로그인</button>
+            </form>
             <p><b>비밀번호 찾기</b></p>
             <p>
               <span>회원이 아니신가요?</span>
@@ -71,27 +75,12 @@
       </div>
       <!-- END SIGN IN -->
     </div>
-    <!-- CONTENT SECTION -->
-    <div class="row content-row">
-      <div class="col align-items-center flex-col">
-        <div class="text sign-in">
-          <h2>Welcome</h2>
-        </div>
-        <div class="img sign-in"></div>
-      </div>
-      <div class="col align-items-center flex-col">
-        <div class="img sign-up"></div>
-        <div class="text sign-up">
-          <h2>Join with PRIP!</h2>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script>
 import { useAuthStore } from "@/stores/auth"; // Pinia 스토어 사용
-import axios from "@/utils/axios"; // Axios 인스턴스 가져오기
+import axios from "@/utils/authAxios"; // Axios 인스턴스 가져오기
 
 export default {
   data() {

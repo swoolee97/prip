@@ -4,10 +4,18 @@
       <router-link to="/">PRIP</router-link>
     </div>
     <div class="navbar-items">
-      <router-link to="/" class="navbar-item">Home</router-link>
-      <router-link to="/board" class="navbar-item">지역별 게시판</router-link>
-      <router-link to="/festival" class="navbar-item">축제</router-link>
-      <router-link to="/qna" class="navbar-item">QnA</router-link>
+      <router-link to="/" class="navbar-item" @click="closeMenu"
+        >Home</router-link
+      >
+      <router-link to="/board" class="navbar-item" @click="closeMenu"
+        >지역별 게시판</router-link
+      >
+      <router-link to="/festival" class="navbar-item" @click="closeMenu"
+        >축제</router-link
+      >
+      <router-link to="/qna" class="navbar-item" @click="closeMenu"
+        >QnA</router-link
+      >
     </div>
     <div class="auth" @click.self="closeMenu">
       <!-- 로그인 상태에 따라 버튼을 변경 -->
@@ -31,7 +39,6 @@
 
 <script>
 import { useAuthStore } from "@/stores/auth";
-import axios from "@/utils/axios";
 
 export default {
   name: "Header",
@@ -47,29 +54,57 @@ export default {
     },
   },
   methods: {
+    // 로그인 페이지 이동
     goToAuth() {
-      this.$router.push("/auth"); // /auth 경로로 이동
+      this.$router.push("/auth");
+      this.closeMenu(); // 메뉴 닫기
     },
+
+    // 드롭다운 메뉴 보이기/숨기기
     toggleMenu() {
-      this.showMenu = !this.showMenu; // 메뉴 보이기/숨기기 토글
+      this.showMenu = !this.showMenu;
     },
+
+    // 드롭다운 메뉴 닫기
     closeMenu() {
       if (this.showMenu) {
         this.showMenu = false;
       }
     },
+
+    // 마이페이지 이동
     goToMyPage() {
-      this.$router.push("/mypage"); // 마이페이지로 이동
+      this.$router.push("/mypage");
+      this.closeMenu(); // 메뉴 닫기
     },
+
+    // 로그아웃 처리
     logout() {
       const authStore = useAuthStore();
       authStore.logout();
+      this.closeMenu(); // 메뉴 닫기
     },
+
+    // 외부 클릭 감지
+    handleOutsideClick(event) {
+      if (this.showMenu && !this.$el.contains(event.target)) {
+        this.closeMenu();
+      }
+    },
+  },
+  mounted() {
+    // 외부 클릭 이벤트 등록
+    document.addEventListener("click", this.handleOutsideClick);
+  },
+  beforeUnmount() {
+    // 외부 클릭 이벤트 제거
+    document.removeEventListener("click", this.handleOutsideClick);
   },
 };
 </script>
 
 <style scoped>
+/* 동일한 스타일 */
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -164,8 +199,6 @@ export default {
   list-style: none;
   z-index: 2000;
   width: 150px;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  transform-origin: top right;
 }
 
 .dropdown-menu li {
@@ -181,15 +214,5 @@ export default {
 .dropdown-menu li:hover {
   background-color: #f8f8f8;
   color: #4ecdc4;
-}
-
-.dropdown-menu[style*="display: none"] {
-  opacity: 0;
-  transform: scaleY(0);
-}
-
-.dropdown-menu[style*="display: block"] {
-  opacity: 1;
-  transform: scaleY(1);
 }
 </style>
