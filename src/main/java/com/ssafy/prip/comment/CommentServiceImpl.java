@@ -20,7 +20,7 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public void createComment(CreateCommentRequest createCommentRequest) {
         Board board = boardRepository.findById(createCommentRequest.getBoardId()).orElseThrow();
-        User user = userDetailsService.getMemberByContextHolder();
+        User user = userDetailsService.getUserByContextHolder();
         Comment comment = Comment.builder()
                 .user(user)
                 .board(board)

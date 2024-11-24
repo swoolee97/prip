@@ -56,8 +56,8 @@ public class PlanServiceImpl implements PlanService {
     @Override
     @Transactional
     public void createPlan(PlanCreateRequest planCreateRequest) {
-        User user = userDetailsService.getMemberByContextHolder();
-
+        User user = userDetailsService.getUserByContextHolder();
+        System.out.println(user);
         Plan plan = Plan.builder()
                 .title(planCreateRequest.getTitle())
                 .user(user)

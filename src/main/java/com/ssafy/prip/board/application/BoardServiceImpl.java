@@ -34,7 +34,7 @@ public class BoardServiceImpl implements BoardService {
 
     @Override
     public void createBoard(CreateBoardRequest createBoardRequest) {
-        User user = userDetailsService.getMemberByContextHolder();
+        User user = userDetailsService.getUserByContextHolder();
         Board board = Board.builder()
                 .user(user)
                 .title(createBoardRequest.getTitle())
@@ -47,7 +47,7 @@ public class BoardServiceImpl implements BoardService {
     @Transactional
     @Override
     public void toggleLike(Long id) {
-        User user = userDetailsService.getMemberByContextHolder();
+        User user = userDetailsService.getUserByContextHolder();
         Board board = boardRepository.findById(id).orElseThrow();
 
         boardLikeRepository.findBoardLikeByBoardAndUser(board, user)
@@ -71,7 +71,7 @@ public class BoardServiceImpl implements BoardService {
         Board board = boardRepository.findById(id).orElseThrow();
         User user;
         try {
-            user = userDetailsService.getMemberByContextHolder();
+            user = userDetailsService.getUserByContextHolder();
         } catch (ClassCastException e) {
             e.printStackTrace();
             return BoardDetailResponse.from(board, false, false);

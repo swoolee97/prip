@@ -1,6 +1,5 @@
 package com.ssafy.prip.global.config;
 
-import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.auth.filter.CustomAuthenticationEntryPoint;
 import com.ssafy.prip.auth.filter.JwtAuthenticationFilter;
 import com.ssafy.prip.jwt.application.JwtService;
@@ -29,12 +28,11 @@ public class SecurityConfig {
 
     private final JwtValidator jwtValidator;
     private final JwtService jwtService;
-    private final UserDetailsServiceImpl userDetailsService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable) // CSRF 비활성화
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/**").permitAll()
                         .requestMatchers("/api/auth/sign-in", "/api/auth/sign-up").permitAll() // 로그인, 회원가입 허용
@@ -42,11 +40,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/festival").permitAll()
                         .requestMatchers("/api/login", "/api/register").permitAll() // 로그인, 회원가입 허용
                         .requestMatchers("/api/auth/logout", "/api/users/**")
-
                         .authenticated() // 로그아웃, users 하위 api는 인증 필요
                         .anyRequest().authenticated() // 나머지 요청 인증 필요
                 )
-                .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthenticationFilter(jwtValidator, jwtService),
+                        UsernamePasswordAuthenticationFilter.class);
 
         // 예외 처리 핸들러
         http.exceptionHandling(manager -> manager
@@ -70,7 +68,7 @@ public class SecurityConfig {
     // JwtAuthenticationFilter를 스프링 빈으로 등록
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
-        return new JwtAuthenticationFilter(jwtValidator, jwtService, userDetailsService);
+        return new JwtAuthenticationFilter(jwtValidator, jwtService);
     }
 
     // CORS 설정 추가
