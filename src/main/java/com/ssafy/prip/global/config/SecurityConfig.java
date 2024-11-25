@@ -35,6 +35,7 @@ public class SecurityConfig {
 //                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/**").permitAll()
+                        .requestMatchers("/mail/**").permitAll()
                         .requestMatchers("/api/auth/sign-in", "/api/auth/sign-up").permitAll() // 로그인, 회원가입 허용
                         .requestMatchers("/api/auth/logout", "/api/users/**").authenticated() // 인증 필요
                         .requestMatchers("/api/festival").permitAll()

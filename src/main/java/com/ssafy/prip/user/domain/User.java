@@ -59,5 +59,10 @@ public class User {
     public void updateProfileImage(String url) {
         this.profileImage = url;
     }
+
+    public void updatePassword(String newPassword) {
+        this.password = newPassword;
+    }
+
 }
 

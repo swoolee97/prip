@@ -11,6 +11,8 @@ import com.ssafy.prip.jwt.application.JwtProvider;
 import com.ssafy.prip.jwt.application.JwtService;
 import com.ssafy.prip.jwt.application.JwtValidator;
 import com.ssafy.prip.jwt.infrastructure.JwtRepository;
+import com.ssafy.prip.mail.dto.CheckCodeDTO;
+import com.ssafy.prip.mail.exception.WrongAuthenticationCodeException;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.enums.Role;
 import com.ssafy.prip.user.infrastructure.UserRepository;
@@ -29,6 +31,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuthService {
 
+    private static final String WRONG_CODE_EXCEPTION_MESSAGE = "인증번호가 다릅니다";
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
@@ -68,6 +71,9 @@ public class AuthService {
         Authentication authentication = authentication(request);
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("그런 유저는 없어요. 아 있었는데? 아니요 그냥 없어요."));
+        if (user.isDeleted()) {
+            throw new DeletedUserException(ExceptionMessage.DELETED_USER_FAILED);
+        }
         Authentication userIdAuthentication = new UsernamePasswordAuthenticationToken(
                 user.getId().toString(),
                 null,
@@ -75,9 +81,6 @@ public class AuthService {
         );
         String accessToken = jwtProvider.generateAccessToken(userIdAuthentication);
         String refreshToken = jwtProvider.generateRefreshToken(user.getId());
-        if (user.isDeleted()) {
-            throw new DeletedUserException(ExceptionMessage.DELETED_USER_FAILED);
-        }
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidSignInException(ExceptionMessage.INVALID_SIGN_IN_CREDENTIALS);
         }
@@ -158,5 +161,13 @@ public class AuthService {
 
         // Authentication 객체 수동 생성
         return new UsernamePasswordAuthenticationToken(user.getId(), null, Collections.singleton(authority));
+    }
+
+    public void checkCode(CheckCodeDTO checkCodeDTO) {
+        String storedCode = jwtRepository.findCodeByEmailAndRandomCode(checkCodeDTO);
+        jwtRepository.delete(checkCodeDTO.getEmail());
+        if (storedCode == null || !checkCodeDTO.getCode().equals(storedCode.toString())) {
+            throw new WrongAuthenticationCodeException(WRONG_CODE_EXCEPTION_MESSAGE);
+        }
     }
 }

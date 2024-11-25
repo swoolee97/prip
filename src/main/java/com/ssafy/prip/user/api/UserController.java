@@ -4,7 +4,9 @@ import com.ssafy.prip.S3.S3Service;
 import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.user.application.UserService;
 import com.ssafy.prip.user.domain.User;
+import com.ssafy.prip.user.dto.UpdatePasswordRequest;
 import com.ssafy.prip.user.dto.UserMyPageResponse;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,5 +56,11 @@ public class UserController {
         String url = s3Service.uploadImageFile(image, BUCKET_NAME);
         userService.updateProfileImage(url);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/password")
+    public ResponseEntity<?> updatePassword(@Valid @RequestBody UpdatePasswordRequest request) {
+        userService.updatePassword(request);
+        return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
     }
 }
