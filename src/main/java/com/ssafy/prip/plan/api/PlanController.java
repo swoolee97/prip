@@ -6,6 +6,7 @@ import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
 import java.io.IOException;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -50,6 +51,12 @@ public class PlanController {
         PlanCreateRequest planCreateRequest = objectMapper.readValue(planCreateRequestJson, PlanCreateRequest.class);
         // 서비스 호출
         planService.createPlan(planCreateRequest, image);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<PlanInfoDto>> findPlansByUserId(@PathVariable Long userId) {
+        List<PlanInfoDto> plans = planService.findPlansByUserId(userId);
+        return ResponseEntity.ok(plans);
     }
 
 
