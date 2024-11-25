@@ -70,8 +70,6 @@ export const useAuthStore = defineStore("auth", {
           error.response?.data || error.message
         );
         return null; // 갱신 실패 시 null 반환
-      } finally {
-        this.isRefreshing = false;
       }
     },
     // 새로고침 시 초기 상태 처리
@@ -87,7 +85,7 @@ export const useAuthStore = defineStore("auth", {
         const newToken = await this.refreshAccessToken(); // Refresh Token으로 Access Token 갱신 시도
         if (!newToken) {
           // 갱신 실패 시 초기화 종료
-          console.warn("Access Token 갱신 실패: 인증 상태 유지 불가");
+          console.log("Access Token 갱신 실패: 인증 상태 유지 불가");
           return;
         }
         console.log("새로고침: 인증 상태 유지 성공");
@@ -120,22 +118,25 @@ export const useAuthStore = defineStore("auth", {
     // 마이페이지 정보 조회
     async fetchMyInfo() {
       try {
-        const response = await axios.get("/api/mypage", {
+        const response = await axios.get("/api/users/my-page", {
           headers: {
             Authorization: `Bearer ${this.token}`, // Access Token 포함
           },
-        })
-      } catch {
-
+        });
+        return response.data; // MyPageInfo 반환
+      } catch (error) {
+        console.error(
+          "마이페이지 정보 조회 실패:",
+          error.response?.data || error.message
+        );
       }
     },
     isAuthorized() {
       return this.token !== null && this.token !== ""; // 빈 문자열도 허용하지 않음
     },
     isMyContent(id) {
-      console.log('@@@@@@@@@@@###')
-      console.log(this.id)
+      console.log(this.id);
       return this.id === id;
-    }
+    },
   },
 });

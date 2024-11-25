@@ -64,6 +64,7 @@
 
 <script>
 import axios from "axios";
+import { useAuthStore } from "@/stores/auth";
 import authAxios from "@/utils/authAxios";
 import HeaderSearch from "@/components/HeaderSearch.vue";
 import PlaceList from "@/components/PlaceList.vue";
@@ -113,7 +114,13 @@ export default {
   },
   methods: {
     openModal() {
-      this.isModalOpen = true;
+      const authStore = useAuthStore();
+      if (authStore.isAuthorized()) {
+        this.isModalOpen = true;
+      } else {
+        alert("로그인이 필요한 서비스입니다.");
+        this.$router.push("/auth");
+      }
     },
     closeModal() {
       this.isModalOpen = false;

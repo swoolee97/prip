@@ -111,7 +111,6 @@
   </div>
 </template>
 
-
 <script>
 import authAxios from "@/utils/authAxios";
 import axios from "axios";
@@ -310,8 +309,6 @@ export default {
   },
 };
 </script>
-
-
 
 <style scoped>
 /* 전체 컨테이너 */

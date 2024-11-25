@@ -1,4 +1,3 @@
-<!-- ProfileView.vue -->
 <template>
   <div class="profile-container">
     <div class="profile-header">
@@ -21,6 +20,7 @@
           v-model="email"
           type="email"
           placeholder="이메일 입력"
+          disabled
         />
       </div>
       <div class="form-group">
@@ -36,15 +36,31 @@
 </template>
 
 <script>
+import { useAuthStore } from "@/stores/auth"; // Pinia store for authentication
+
 export default {
   data() {
     return {
-      nickname: "user4199583980", // 기본 닉네임
-      email: "example@gmail.com", // 기본 이메일
-      profileImage: null, // 프로필 이미지
+      nickname: "",
+      email: "",
+      profileImage: null,
     };
   },
   methods: {
+    async fetchUserProfile() {
+      try {
+        // Pinia store에서 fetchMyPageData 호출
+        const authStore = useAuthStore();
+        const userData = await authStore.fetchMyInfo();
+        console.log("유저 데이터:", userData);
+        // 유저 데이터 설정
+        this.nickname = userData.nickname;
+        this.email = userData.email;
+        this.profileImage = userData.profileImage; // 프로필 이미지 URL
+      } catch (error) {
+        console.error("프로필 데이터를 가져오는 중 오류 발생:", error);
+      }
+    },
     onFileChange(event) {
       const file = event.target.files[0];
       if (file) {
@@ -52,17 +68,22 @@ export default {
       }
     },
     saveProfile() {
-      // 프로필 저장 로직 추가 (API 연동)
+      // 프로필 업데이트 로직 추가 (예: API 호출)
       alert("프로필이 저장되었습니다!");
     },
     goBack() {
       this.$router.push("/mypage"); // 마이페이지로 돌아가기
     },
   },
+  async mounted() {
+    // 마운트 시 유저 데이터 가져오기
+    await this.fetchUserProfile();
+  },
 };
 </script>
 
 <style scoped>
+/* 기존 스타일 유지 */
 .profile-container {
   max-width: 600px;
   margin: 2rem auto;

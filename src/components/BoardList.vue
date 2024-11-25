@@ -66,6 +66,7 @@
 
 <script>
 import axios from "axios";
+import { useAuthStore } from "@/stores/auth";
 
 export default {
   name: "RegionBoard",
@@ -140,7 +141,14 @@ export default {
       });
     },
     goToCreatePost() {
-      this.$router.push(`/board/${this.regionName}/create`);
+      // 로그인이 되어 있지 않으면 로그인 페이지로 이동
+      const authStore = useAuthStore();
+      if (authStore.isAuthorized()) {
+        this.$router.push(`/board/${this.regionName}/create`);
+      } else {
+        alert("로그인이 필요합니다.");
+        this.$router.push("/auth");
+      }
     },
   },
   created() {

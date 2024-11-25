@@ -1,5 +1,6 @@
 // router/index.js
 import { createRouter, createWebHashHistory } from "vue-router";
+// import { useAuthStore } from "@/stores/auth";
 import HomeView from "@/views/HomeView.vue";
 import CreatePlanView from "@/views/PlanCreateView.vue";
 import BoardView from "@/views/BoardView.vue";
@@ -51,8 +52,18 @@ const routes = [
   { path: "/festival", name: "festival", component: FestivalView },
   { path: "/mypage", name: "mypage", component: MyPageView },
   { path: "/profile", name: "profile", component: ProfileView },
-  { path: "/board/:region/detail/:postId", name: "BoardDetailView", component: BoardDetailView, props: true, },
-  { path: "/board/:region/edit/:postId", name: "EditPostView", component: EditPostView, props: true, },
+  {
+    path: "/board/:region/detail/:postId",
+    name: "BoardDetailView",
+    component: BoardDetailView,
+    props: true,
+  },
+  {
+    path: "/board/:region/edit/:postId",
+    name: "EditPostView",
+    component: EditPostView,
+    props: true,
+  },
 ];
 
 const router = createRouter({

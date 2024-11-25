@@ -2,7 +2,18 @@
   <div class="mypage-container">
     <div class="mypage-header">
       <div class="profile">
-        <img src="@/assets/default-profile.png" alt="Profile" />
+        <img
+          :src="profileImage"
+          alt="Profile"
+          @click="triggerFileUpload"
+          class="profile-image"
+        />
+        <input
+          type="file"
+          ref="fileInput"
+          @change="uploadProfileImage"
+          style="display: none"
+        />
         <h2>{{ username }}</h2>
         <button class="profile-edit" @click="goToProfile">프로필 관리</button>
       </div>
@@ -45,11 +56,14 @@
 </template>
 
 <script>
+import authAxios from "@/utils/authAxios";
+import { useAuthStore } from "@/stores/auth";
 export default {
   data() {
     return {
-      username: "user4199583980",
+      username: "",
       activeTab: "plans", // 기본 탭: 나의 일정
+      profileImage: "",
       plans: [
         {
           id: 1,
@@ -67,15 +81,69 @@ export default {
     };
   },
   methods: {
+    async fetchUserData() {
+      const authStore = useAuthStore();
+      const userData = await authStore.fetchMyInfo();
+      this.userId = userData.userId;
+      this.username = userData.username;
+      this.profileImage = userData.profileImage;
+    },
     goToProfile() {
       this.$router.push("/profile");
     },
+    // 파일 업로드 트리거
+    triggerFileUpload() {
+      const fileInput = this.$refs.fileInput; // ref로 DOM 요소 참조
+      if (fileInput) {
+        fileInput.click(); // 파일 선택 창 열기
+      } else {
+        console.error("fileInput 참조를 찾을 수 없습니다.");
+      }
+    },
+
+    // 파일 업로드 처리
+    uploadProfileImage(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.profileImage = e.target.result; // 로컬 미리보기 설정
+          this.uploadToS3(file); // 서버로 이미지 업로드
+        };
+        reader.readAsDataURL(file);
+      }
+    },
+    // S3에 이미지 업로드
+    async uploadToS3(file) {
+      try {
+        const formData = new FormData();
+        formData.append("image", file);
+        console.log("formData:", formData);
+
+        const response = await authAxios.post(
+          "/api/users/profile-image",
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        console.log("S3 업로드 성공:", response.data);
+        this.profileImage = response.data.imageUrl; // S3에서 반환된 이미지 URL 설정
+      } catch (error) {
+        console.error("S3 업로드 실패:", error);
+      }
+    },
+  },
+  async mounted() {
+    await this.fetchUserData();
   },
 };
 </script>
 
 <style scoped>
-/* 헤더 높이에 맞춰 마진 추가 */
 .mypage-container {
   margin-top: 64px; /* 헤더의 높이 */
   padding: 20px;

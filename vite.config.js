@@ -38,14 +38,6 @@ export default defineConfig({
         target: "http://localhost:8080", // 백엔드 서버 주소
         changeOrigin: true,
       },
-      '/api/board': {
-        target: 'http://localhost:8080', // 백엔드 서버 주소
-        changeOrigin: true,
-      },
-      '/api/festival': {
-        target: 'http://localhost:8080', // 백엔드 서버 주소
-        changeOrigin: true,
-      },
       "/api": {
         target: "http://localhost:8080", // 백엔드 서버 주소
         changeOrigin: true,
