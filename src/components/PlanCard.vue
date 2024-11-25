@@ -1,6 +1,6 @@
 <template>
   <div class="plan-card" @click="handleClick">
-    <img src="/images/good_eye_deer.jpg" alt="플랜 이미지" />
+    <img :src="computedImageUrl" alt="플랜 이미지" />
     <div class="info">
       <h3>{{ title }}</h3>
       <p>{{ description }}</p>
@@ -9,24 +9,33 @@
 </template>
 
 <script>
+import defaultImage from "@/assets/plan-default-image.png"; // 기본 이미지 경로를 import
+
 export default {
   name: "PlanCard",
   props: {
     id: {
       type: [String, Number],
-      required: true, // ID를 필수로 설정
+      required: true,
     },
     title: String,
     description: String,
     imageUrl: String,
   },
+  computed: {
+    computedImageUrl() {
+      // imageUrl이 null이거나 비어 있으면 기본 이미지 사용
+      return this.imageUrl || defaultImage;
+    },
+  },
   methods: {
     handleClick() {
-      this.$emit("plan-click", this.id); // 클릭 이벤트 발생
+      this.$emit("plan-click", this.id);
     },
   },
 };
 </script>
+
 
 <style scoped>
 .plan-card {

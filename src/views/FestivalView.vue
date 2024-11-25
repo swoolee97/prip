@@ -10,7 +10,7 @@
           :src="state.festivalDetail.firstImagePath"
           alt="Festival Image"
         />
-        <p><strong>설명:</strong> {{ state.festivalDetail.description }}</p>
+        <p v-html="state.festivalDetail.description"></p>
         <p>
           <strong>기간:</strong> {{ state.festivalDetail.startDate }} ~
           {{ state.festivalDetail.endDate }}
