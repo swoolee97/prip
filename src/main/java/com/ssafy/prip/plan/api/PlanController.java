@@ -4,6 +4,7 @@ import com.ssafy.prip.plan.application.PlanService;
 import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +40,12 @@ public class PlanController {
     @PostMapping
     public void createPlan(@RequestBody PlanCreateRequest planCreateRequest) {
         planService.createPlan(planCreateRequest);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<PlanInfoDto>> findPlansByUserId(@PathVariable Long userId) {
+        List<PlanInfoDto> plans = planService.findPlansByUserId(userId);
+        return ResponseEntity.ok(plans);
     }
 
 

@@ -37,7 +37,6 @@ public class JwtProvider {
                 .setExpiration(accessTokenExpiresIn)
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
-        System.out.println(authentication.getName());
         return token;
     }
 

@@ -79,4 +79,12 @@ public class PlanServiceImpl implements PlanService {
         planDetails.forEach(planDetail -> plan.addPlanDetail(planDetail));
         planRepository.save(plan);
     }
+
+    @Override
+    public List<PlanInfoDto> findPlansByUserId(Long userId) {
+        return planRepository.findByUserId(userId)
+                .stream()
+                .map(PlanInfoDto::from)
+                .toList();
+    }
 }

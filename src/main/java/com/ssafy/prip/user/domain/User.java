@@ -55,5 +55,9 @@ public class User {
     public void delete() {
         isDeleted = true;
     }
+
+    public void updateProfileImage(String url) {
+        this.profileImage = url;
+    }
 }
 

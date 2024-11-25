@@ -18,5 +18,9 @@ public class UserService {
         user.delete();
     }
 
-
+    @Transactional
+    public void updateProfileImage(String url) {
+        User user = userDetailsService.getUserByContextHolder();
+        user.updateProfileImage(url);
+    }
 }

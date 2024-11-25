@@ -1,15 +1,21 @@
 package com.ssafy.prip.user.api;
 
+import com.ssafy.prip.S3.S3Service;
 import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.user.application.UserService;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.dto.UserMyPageResponse;
+import java.io.IOException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
@@ -37,4 +43,15 @@ public class UserController {
         return ResponseEntity.ok("Account deleted successfully");
     }
 
+    private final S3Service s3Service;
+
+    @Value("${cloud.aws.s3.profileImageBucketName}")
+    private String BUCKET_NAME;
+
+    @PostMapping("/profile-image")
+    public ResponseEntity<?> setProfileImage(@RequestPart("image") MultipartFile image) throws IOException {
+        String url = s3Service.uploadImageFile(image, BUCKET_NAME);
+        userService.updateProfileImage(url);
+        return ResponseEntity.ok().build();
+    }
 }
