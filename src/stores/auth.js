@@ -5,12 +5,17 @@ import refreshInstance from "@/utils/refreshAxios"; // Refresh Token 전용 Axio
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     token: null, // 현재 Access Token
+    id: null,
   }),
   actions: {
     // Access Token 저장
     setToken(accessToken) {
       this.token = accessToken;
       console.log("로그인 성공: Access Token 저장 완료");
+    },
+
+    setId(id) {
+      this.id = id;
     },
 
     // Access Token 만료 여부 확인
@@ -30,10 +35,11 @@ export const useAuthStore = defineStore("auth", {
       try {
         console.log("로그인 시도:", signInData);
         const response = await axios.post("/api/auth/sign-in", signInData);
-        const { accessToken } = response.data;
+        const { accessToken, id } = response.data;
 
         // Access Token 저장
         this.setToken(accessToken);
+        this.setId(id);
         return true;
       } catch (error) {
         console.error("로그인 실패:", error.response?.data || error.message);
@@ -112,6 +118,14 @@ export const useAuthStore = defineStore("auth", {
       } catch {
 
       }
+    },
+    isAuthorized() {
+      return this.token !== null && this.token !== ""; // 빈 문자열도 허용하지 않음
+    },
+    isMyContent(id) {
+      console.log('@@@@@@@@@@@###')
+      console.log(this.id)
+      return this.id === id;
     }
-  }
+  },
 });

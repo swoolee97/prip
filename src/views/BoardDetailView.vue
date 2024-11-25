@@ -81,6 +81,7 @@
 <script>
 import authAxios from "@/utils/authAxios";
 import axios from "axios";
+import { useAuthStore } from "@/stores/auth"; // Pinia 스토어 사용
 
 export default {
   name: "BoardDetail",
@@ -113,7 +114,17 @@ export default {
   methods: {
     async fetchPost() {
       try {
-        const response = await authAxios.get(`/api/board/${this.postId}`);
+        const authStore = useAuthStore();
+        console.log(authStore.isMyContent(2));
+        if (authStore.isAuthorized()) {
+          const response = await authAxios.get(`/api/board/${this.postId}`);
+          this.post = response.data;
+        } else {
+          const response = await axios.get(`/api/board/${this.postId}`);
+          this.post = response.data;
+        }
+
+        console.log(this.post);
         this.post = response.data;
       } catch (error) {
         console.error("게시글을 불러오는 중 오류가 발생했습니다.", error);
