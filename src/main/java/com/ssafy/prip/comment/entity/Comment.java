@@ -1,4 +1,4 @@
-package com.ssafy.prip.comment;
+package com.ssafy.prip.comment.entity;
 
 import com.ssafy.prip.board.domain.Board;
 import com.ssafy.prip.user.domain.User;
@@ -45,9 +45,18 @@ public class Comment {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @Column(name = "last_modified_at", updatable = false)
+    @Column(name = "last_modified_at")
     private LocalDateTime lastModifiedAt;
 
     @Column(name = "deleted")
     private Boolean deleted;
+
+    public void updateContent(String content) {
+        this.content = content;
+        this.lastModifiedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deleted = true;
+    }
 }

@@ -17,4 +17,6 @@ public interface BoardService {
     BoardDetailResponse getBoardDetail(Long id);
 
     void updateBoardDetail(Long id, UpdateBoardRequest updateBoardRequest);
+
+    void deleteBoard(Long id);
 }

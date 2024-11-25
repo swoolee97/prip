@@ -1,6 +1,7 @@
-package com.ssafy.prip.comment;
+package com.ssafy.prip.comment.infrastructure;
 
 import com.ssafy.prip.board.domain.Board;
+import com.ssafy.prip.comment.entity.Comment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
