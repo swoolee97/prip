@@ -18,6 +18,7 @@ public class PlanInfoDto {
                 .id(plan.getId())
                 .title(plan.getTitle())
                 .description(plan.getDescription())
+                .imageUrl(plan.getImagePath())
                 .build();
     }
 }

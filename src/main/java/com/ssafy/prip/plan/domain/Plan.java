@@ -51,6 +51,9 @@ public class Plan {
     @Column(name = "total_days")
     private Integer totalDays;
 
+    @Column(name = "image_path")
+    private String imagePath;
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.PERSIST, orphanRemoval = true)
     private List<PlanDetail> planDetails;
 

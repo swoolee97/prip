@@ -41,6 +41,9 @@ public class S3Service {
     }
 
     public String uploadImageFile(MultipartFile image, String bucketName) throws IOException {
+        if (image == null) {
+            return null;
+        }
         String fileName = image.getOriginalFilename();
         String extension = image.getOriginalFilename().substring(fileName.lastIndexOf(".") + 1);
         String uploadFileName = UUID.randomUUID().toString();

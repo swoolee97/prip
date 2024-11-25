@@ -1,5 +1,6 @@
 package com.ssafy.prip.plan.application;
 
+import com.ssafy.prip.S3.S3Service;
 import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.place.domain.Place;
 import com.ssafy.prip.place.infrastructure.PlaceRepository;
@@ -13,20 +14,26 @@ import com.ssafy.prip.plan.dto.PlanInfoDto;
 import com.ssafy.prip.plan.enums.Region;
 import com.ssafy.prip.plan.infrastructure.PlanRepository;
 import com.ssafy.prip.user.domain.User;
+import java.io.IOException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
 public class PlanServiceImpl implements PlanService {
 
     private final UserDetailsServiceImpl userDetailsService;
+    private final S3Service s3Service;
     private final PlanRepository planRepository;
     private final PlaceRepository placeRepository;
+    @Value("${cloud.aws.s3.profileImageBucketName}")
+    private String BUCKET_NAME;
 
     @Override
     public Page<PlanInfoDto> findPlansByRegion(String regionName, Pageable pageable) {
@@ -55,9 +62,9 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional
-    public void createPlan(PlanCreateRequest planCreateRequest) {
+    public void createPlan(PlanCreateRequest planCreateRequest, MultipartFile image) throws IOException {
         User user = userDetailsService.getUserByContextHolder();
-        System.out.println(user);
+        String imagePath = s3Service.uploadImageFile(image, BUCKET_NAME);
         Plan plan = Plan.builder()
                 .title(planCreateRequest.getTitle())
                 .user(user)
@@ -65,6 +72,7 @@ public class PlanServiceImpl implements PlanService {
                 .totalDays(planCreateRequest.getTotalDays())
                 .region(Region.valueOf(planCreateRequest.getRegion()))
                 .isPrivate(planCreateRequest.getIsPrivate())
+                .imagePath(imagePath)
                 .build();
         List<PlanDetail> planDetails = planCreateRequest.getDailyPlans()
                 .stream().map(dailyPlanDto -> {
