@@ -27,7 +27,7 @@ public class AuthController {
 
     // 로그인
     @PostMapping("/sign-in")
-    public ResponseEntity<?> signIn(@RequestBody SignInRequest request, HttpServletResponse response) {
+    public ResponseEntity<SignInResponse> signIn(@RequestBody SignInRequest request, HttpServletResponse response) {
         SignInResponse signInResponse = authService.signIn(request);
         log.info(" 로그인 시도 .......... getAccessToken : " + signInResponse.getAccessToken());
 
@@ -39,9 +39,7 @@ public class AuthController {
         refreshTokenCookie.setMaxAge(60 * 60 * 24 * 7); // 7일 만료 시간
         response.addCookie(refreshTokenCookie);
 
-        return ResponseEntity.ok(Map.of("accessToken", signInResponse.getAccessToken(),
-                "message", signInResponse.getMessage()
-        ));
+        return ResponseEntity.ok(signInResponse);
     }
 
     // 회원가입

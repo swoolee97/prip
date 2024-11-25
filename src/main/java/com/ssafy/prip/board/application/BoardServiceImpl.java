@@ -73,7 +73,6 @@ public class BoardServiceImpl implements BoardService {
         try {
             user = userDetailsService.getUserByContextHolder();
         } catch (ClassCastException e) {
-            e.printStackTrace();
             return BoardDetailResponse.from(board, false, false);
         }
 
