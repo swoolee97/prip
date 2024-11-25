@@ -87,6 +87,7 @@ public class AuthService {
 
         return SignInResponse.builder()
                 .message("로그인 성공")
+                .id(user.getId())
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .build();

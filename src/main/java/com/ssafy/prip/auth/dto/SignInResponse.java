@@ -7,6 +7,7 @@ import lombok.experimental.SuperBuilder;
 @Getter
 @SuperBuilder
 public class SignInResponse extends BaseResponse {
+    private Long id;
     private String accessToken;
     private String refreshToken;
 }
