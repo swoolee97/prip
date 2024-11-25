@@ -24,8 +24,39 @@
         />
       </div>
       <div class="form-group">
-        <label for="profile-image">프로필 이미지</label>
-        <input id="profile-image" type="file" @change="onFileChange" />
+        <label for="reset-password">비밀번호 재설정</label>
+        <div>
+          <button type="button" @click="requestResetCode">
+            인증 코드 요청
+          </button>
+          <input
+            v-if="isCodeSent"
+            v-model="authCode"
+            type="text"
+            placeholder="인증 코드 입력"
+          />
+          <input
+            v-if="isCodeSent"
+            v-model="newPassword"
+            type="password"
+            placeholder="새 비밀번호 입력"
+          />
+          <input
+            v-if="isCodeSent"
+            v-model="confirmPassword"
+            type="password"
+            placeholder="비밀번호 확인"
+          />
+          <button v-if="isCodeSent" type="button" @click="resetPassword">
+            비밀번호 재설정
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="delete-account">회원탈퇴</label>
+        <button type="button" @click="deleteAccount" class="delete-button">
+          회원탈퇴
+        </button>
       </div>
       <div class="buttons">
         <button type="button" @click="goBack">돌아가기</button>
@@ -37,6 +68,7 @@
 
 <script>
 import { useAuthStore } from "@/stores/auth"; // Pinia store for authentication
+import axios from "axios";
 
 export default {
   data() {
@@ -44,16 +76,17 @@ export default {
       nickname: "",
       email: "",
       profileImage: null,
+      isCodeSent: false, // 인증 코드 전송 여부
+      authCode: "", // 입력받은 인증 코드
+      newPassword: "", // 새 비밀번호
+      confirmPassword: "", // 새 비밀번호 확인
     };
   },
   methods: {
     async fetchUserProfile() {
       try {
-        // Pinia store에서 fetchMyPageData 호출
         const authStore = useAuthStore();
         const userData = await authStore.fetchMyInfo();
-        console.log("유저 데이터:", userData);
-        // 유저 데이터 설정
         this.nickname = userData.nickname;
         this.email = userData.email;
         this.profileImage = userData.profileImage; // 프로필 이미지 URL
@@ -61,29 +94,65 @@ export default {
         console.error("프로필 데이터를 가져오는 중 오류 발생:", error);
       }
     },
-    onFileChange(event) {
-      const file = event.target.files[0];
-      if (file) {
-        this.profileImage = file;
+    async requestResetCode() {
+      try {
+        const response = await axios.post("/api/mail/send-reset-code", {
+          email: this.email,
+        });
+        alert(response.data.message); // 인증번호 전송 성공 메시지
+        this.isCodeSent = true; // 인증 코드 전송 상태 변경
+      } catch (error) {
+        console.error("인증 코드 요청 실패:", error);
+        alert("인증 코드 요청 중 오류가 발생했습니다.");
+      }
+    },
+    async resetPassword() {
+      if (this.newPassword !== this.confirmPassword) {
+        alert("새 비밀번호와 확인 비밀번호가 일치하지 않습니다.");
+        return;
+      }
+      try {
+        const response = await axios.post("/api/users/password", {
+          email: this.email,
+          code: this.authCode,
+          newPassword: this.newPassword,
+        });
+        alert(response.data.message); // 비밀번호 변경 성공 메시지
+        this.isCodeSent = false; // 상태 초기화
+        this.authCode = "";
+        this.newPassword = "";
+        this.confirmPassword = "";
+      } catch (error) {
+        console.error("비밀번호 재설정 실패:", error);
+        alert("비밀번호 재설정 중 오류가 발생했습니다.");
+      }
+    },
+    async deleteAccount() {
+      if (confirm("정말로 회원탈퇴 하시겠습니까?")) {
+        try {
+          await axios.delete("/api/users/delete"); // 회원탈퇴 API 호출
+          alert("계정이 성공적으로 삭제되었습니다.");
+          this.$router.push("/"); // 홈으로 리다이렉트
+        } catch (error) {
+          console.error("회원탈퇴 실패:", error);
+          alert("회원탈퇴 중 오류가 발생했습니다.");
+        }
       }
     },
     saveProfile() {
-      // 프로필 업데이트 로직 추가 (예: API 호출)
       alert("프로필이 저장되었습니다!");
     },
     goBack() {
-      this.$router.push("/mypage"); // 마이페이지로 돌아가기
+      this.$router.push("/mypage");
     },
   },
   async mounted() {
-    // 마운트 시 유저 데이터 가져오기
     await this.fetchUserProfile();
   },
 };
 </script>
 
 <style scoped>
-/* 기존 스타일 유지 */
 .profile-container {
   max-width: 600px;
   margin: 2rem auto;
@@ -128,5 +197,11 @@ export default {
 .buttons button[type="submit"] {
   background-color: #4ecdc4;
   color: #fff;
+}
+.form-group div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
 }
 </style>

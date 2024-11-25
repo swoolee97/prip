@@ -37,10 +37,6 @@ export const useAuthStore = defineStore("auth", {
         const response = await axios.post("/api/auth/sign-in", signInData);
         const { accessToken, id } = response.data;
 
-        // localStorage에 저장
-        localStorage.setItem("accessToken", accessToken);
-        localStorage.setItem("userId", id);
-
         // Access Token 저장
         this.setToken(accessToken);
         this.setId(id);
@@ -75,12 +71,6 @@ export const useAuthStore = defineStore("auth", {
     // 새로고침 시 초기 상태 처리
     async initializeAuth() {
       try {
-        const storedToken = localStorage.getItem("accessToken");
-        const storedId = localStorage.getItem("userId");
-        if (storedId && storedToken) {
-          this.setToken(storedToken);
-          this.setId(storedId);
-        }
         console.log("새로고침: Access Token 복구 시도");
         const newToken = await this.refreshAccessToken(); // Refresh Token으로 Access Token 갱신 시도
         if (!newToken) {

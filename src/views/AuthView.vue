@@ -20,7 +20,19 @@
                 type="email"
                 placeholder="Email"
               />
+              <button @click="requestEmailAuthCode">인증코드 요청</button>
             </div>
+
+            <div v-if="isCodeSent" class="input-group">
+              <input
+                v-model="authCode"
+                type="text"
+                placeholder="인증번호 입력"
+                @keyup.enter="verifyEmailAuthCode"
+              />
+              <button @click="verifyEmailAuthCode">인증</button>
+            </div>
+
             <div class="input-group">
               <i class="bx bxs-lock-alt"></i>
               <input
@@ -80,7 +92,7 @@
 
 <script>
 import { useAuthStore } from "@/stores/auth"; // Pinia 스토어 사용
-import axios from "@/utils/authAxios"; // Axios 인스턴스 가져오기
+import axios from "axios";
 
 export default {
   data() {
@@ -90,6 +102,9 @@ export default {
         email: "",
         password: "",
       },
+      isCodeSent: false, // 이메일 인증 코드 전송 여부
+      isVerified: false, // 이메일 인증 여부
+      authCode: "", // 사용자가 입력한 인증 코드
       signUpData: {
         email: "",
         password: "",
@@ -120,8 +135,41 @@ export default {
       }
     },
 
-    // 회원가입 처리
+    // 이메일 인증 코드 요청
+    async requestEmailAuthCode() {
+      try {
+        const response = await axios.post("/api/mail/auth", {
+          email: this.signUpData.email,
+        });
+        alert(response.data.message); // 인증번호 전송 성공 메시지
+        this.isCodeSent = true; // 인증 단계로 전환
+      } catch (error) {
+        console.error("인증코드 요청 실패:", error);
+        alert("인증코드 요청 중 오류가 발생했습니다.");
+      }
+    },
+
+    // 이메일 인증 코드 확인
+    async verifyEmailAuthCode() {
+      try {
+        const response = await axios.post("/api/mail/check", {
+          email: this.signUpData.email,
+          code: this.authCode, // 사용자가 입력한 인증번호
+        });
+        alert(response.data.message); // 인증 성공 메시지
+        this.isVerified = true; // 인증 완료
+      } catch (error) {
+        console.error("인증코드 확인 실패:", error);
+        alert("인증번호가 잘못되었거나 만료되었습니다.");
+      }
+    },
+
+    // 회원가입
     async signUp() {
+      if (!this.isVerified) {
+        alert("이메일 인증이 완료되지 않았습니다.");
+        return;
+      }
       try {
         await axios.post("/api/auth/sign-up", this.signUpData);
         alert("회원가입 성공! 로그인 화면으로 이동합니다.");
