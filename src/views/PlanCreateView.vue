@@ -34,6 +34,7 @@
     />
 
     <!-- 플랜 만들기 모달 -->
+    <!-- 플랜 만들기 모달 -->
     <div v-if="isModalOpen" class="modal-overlay">
       <div class="modal-content">
         <h3>플랜 만들기</h3>
@@ -52,6 +53,14 @@
             placeholder="플랜 설명을 입력하세요"
           ></textarea>
         </label>
+        <label>
+          대표 이미지 선택:
+          <input type="file" @change="handleImageUpload" accept="image/*" />
+        </label>
+        <!-- 선택한 이미지 미리보기 -->
+        <div v-if="previewImage" class="image-preview">
+          <img :src="previewImage" alt="대표 이미지 미리보기" />
+        </div>
         <button @click="createPlan">플랜 저장</button>
         <button @click="closeModal">닫기</button>
       </div>
@@ -89,26 +98,24 @@ export default {
     return {
       currentDay: 1,
       days: [{ day: 1, places: [] }],
-      searchPlaces: [], // 장소 검색 탭 데이터
-      nearbyPlaces: [], // 주변 장소 탭 데이터
+      searchPlaces: [],
+      nearbyPlaces: [],
       page: 0,
       size: 20,
       loading: false,
       lastPage: false,
-      isModalOpen: false, // 모달 상태
-      planTitle: "", // 플랜 제목
-      planDescription: "", // 플랜 설명
-      activePlace: null, // 현재 활성화된 PlaceCard를 저장
-      currentTab: "search", // 현재 탭 상태 ('search' | 'nearby')
+      isModalOpen: false,
+      planTitle: "",
+      planDescription: "",
+      activePlace: null,
+      currentTab: "search",
+      selectedImage: null, // 선택된 이미지 파일
+      previewImage: null, // 이미지 미리보기 URL
     };
   },
   computed: {
     filteredPlaces() {
       const dayData = this.days.find((d) => d.day === this.currentDay);
-      console.log(
-        "Filtered Places (after add):",
-        dayData ? dayData.places : []
-      );
       return dayData ? dayData.places : [];
     },
   },
@@ -124,6 +131,17 @@ export default {
     },
     closeModal() {
       this.isModalOpen = false;
+      this.planTitle = "";
+      this.planDescription = "";
+      this.selectedImage = null;
+      this.previewImage = null;
+    },
+    handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        this.selectedImage = file;
+        this.previewImage = URL.createObjectURL(file); // 미리보기 URL 생성
+      }
     },
     createPlan() {
       const dailyPlans = [];
@@ -132,27 +150,43 @@ export default {
           dailyPlans.push({
             placeId: place.id,
             day: day.day,
-            order: index + 1, // 순서는 1부터 시작
+            order: index + 1,
           });
         });
       });
 
-      const requestBody = {
-        region: this.region,
-        title: this.planTitle,
-        description: this.planDescription,
-        totalDays: this.days.length,
-        isPrivate: false, // 공개 여부 (필요시 수정 가능)
-        dailyPlans,
-      };
+      const formData = new FormData();
+
+      // JSON 데이터는 문자열로 추가
+      formData.append(
+        "planCreateRequest",
+        new Blob(
+          [
+            JSON.stringify({
+              region: this.region,
+              title: this.planTitle,
+              description: this.planDescription,
+              totalDays: this.days.length,
+              isPrivate: false,
+              dailyPlans: dailyPlans,
+            }),
+          ],
+          { type: "application/json" }
+        )
+      );
+
+      // 이미지 추가
+      if (this.selectedImage) {
+        formData.append("image", this.selectedImage);
+      }
 
       authAxios
-        .post("/api/plan", requestBody)
+        .post("/api/plan", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
         .then(() => {
           alert("플랜이 성공적으로 저장되었습니다.");
           this.closeModal();
-
-          // 플랜 저장 성공 후 쿼리 파라미터 포함 경로로 이동
           this.$router.push({
             path: "/plans",
             query: { region: this.region },
@@ -182,11 +216,9 @@ export default {
         };
         this.days = updatedDays;
 
-        // Place 상태 업데이트
         this.updatePlaceAddedState(place.id, true);
       }
     },
-
     handleRemoveFromSchedule(place) {
       const dayIndex = this.days.findIndex((d) => d.day === this.currentDay);
       if (dayIndex !== -1) {
@@ -197,29 +229,24 @@ export default {
         };
         this.days = updatedDays;
 
-        // Place 상태 업데이트
         this.updatePlaceAddedState(place.id, false);
       }
     },
-
     updatePlaceAddedState(placeId, isAdded) {
-      // searchPlaces 업데이트
       this.searchPlaces = this.searchPlaces.map((p) =>
         p.id === placeId ? { ...p, isAdded } : p
       );
 
-      // nearbyPlaces 업데이트
       this.nearbyPlaces = this.nearbyPlaces.map((p) =>
         p.id === placeId ? { ...p, isAdded } : p
       );
     },
-
     async fetchSearchPlaces() {
       if (this.loading || this.lastPage) return;
       this.loading = true;
 
       try {
-        const response = await axios.get("/api/place", {
+        const response = await authAxios.get("/api/place", {
           params: {
             contentType: "ATTRACTION",
             region: this.region,
@@ -255,11 +282,11 @@ export default {
       }
     },
     async fetchNearbyPlaces(latitude, longitude) {
-      if (this.loading || this.lastPage) return; // 중복 호출 방지
+      if (this.loading || this.lastPage) return;
       this.loading = true;
 
       try {
-        const response = await axios.get("/api/place/nearby", {
+        const response = await authAxios.get("/api/place/nearby", {
           params: {
             longitude,
             latitude,
@@ -270,9 +297,8 @@ export default {
         });
 
         const data = response.data.content;
-        console.log(data);
         if (data.length === 0) {
-          this.lastPage = true; // 더 이상 데이터가 없으면 마지막 페이지로 설정
+          this.lastPage = true;
         } else {
           const newPlaces = data.map((place) => ({
             id: place.id,
@@ -285,53 +311,49 @@ export default {
             isAdded: false,
           }));
 
-          // 기존 nearbyPlaces에 새 데이터를 덧붙임
           this.nearbyPlaces = [...this.nearbyPlaces, ...newPlaces];
         }
-        this.page += 1; // 다음 페이지로 이동
+        this.page += 1;
       } catch (error) {
         console.error(
           "근처 장소 데이터를 가져오는 중 오류가 발생했습니다:",
           error
         );
       } finally {
-        this.loading = false; // 로딩 상태 해제
+        this.loading = false;
       }
     },
-
     fetchMorePlaces() {
       if (this.currentTab === "search") {
-        this.fetchSearchPlaces(); // 검색 결과 불러오기
+        this.fetchSearchPlaces();
       } else if (this.currentTab === "nearby" && this.activePlace) {
         this.fetchNearbyPlaces(
           this.activePlace.latitude,
           this.activePlace.longitude
-        ); // 주변 장소 불러오기
+        );
       }
     },
-
     handlePlaceCardActivation(place) {
       if (this.activePlace?.id === place.id) {
-        // PlaceCard 비활성화
         this.activePlace = null;
         this.currentTab = "search";
-        this.nearbyPlaces = []; // nearbyPlaces 비움
+        this.nearbyPlaces = [];
       } else {
-        // PlaceCard 활성화
         this.activePlace = place;
         this.currentTab = "nearby";
-        this.page = 0; // 페이지 초기화
-        this.lastPage = false; // 마지막 페이지 상태 초기화
-        this.nearbyPlaces = []; // nearbyPlaces 초기화
+        this.page = 0;
+        this.lastPage = false;
+        this.nearbyPlaces = [];
         this.fetchNearbyPlaces(place.latitude, place.longitude);
       }
     },
   },
   created() {
-    this.fetchSearchPlaces(); // 초기 검색 데이터 로드
+    this.fetchSearchPlaces();
   },
 };
 </script>
+
 
 <style scoped>
 .main-container {
@@ -416,6 +438,18 @@ export default {
   padding: 10px 20px;
   cursor: pointer;
   border: none;
+  border-radius: 5px;
+}
+
+.image-preview {
+  margin-top: 15px;
+  text-align: center;
+}
+
+.image-preview img {
+  max-width: 100%;
+  max-height: 200px;
+  border: 1px solid #ddd;
   border-radius: 5px;
 }
 </style>
