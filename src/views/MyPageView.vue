@@ -37,12 +37,11 @@
       </nav>
       <div class="tab-content">
         <div v-if="activeTab === 'plans'">
-          <!-- 나의 일정 콘텐츠 -->
           <div class="plan" v-for="plan in plans" :key="plan.id">
-            <img :src="plan.image" alt="Plan Image" />
+            <img :src="plan.imageUrl" alt="Plan Image" />
             <div>
               <h3>{{ plan.title }}</h3>
-              <p>{{ plan.dates }}</p>
+              <p>{{ plan.description }}</p>
             </div>
           </div>
         </div>
@@ -87,6 +86,20 @@ export default {
       this.userId = userData.userId;
       this.username = userData.username;
       this.profileImage = userData.profileImage;
+    },
+    async fetchPlanList() {
+      try {
+        const response = await authAxios.get(`/api/plan/user/${this.userId}`);
+        console.log("일정 데이터 API 호출 성공: ", response.data);
+
+        // imageUrl이 없는 경우 기본값 설정
+        this.plans = response.data.map((plan) => ({
+          ...plan,
+          imageUrl: plan.imageUrl || "https://via.placeholder.com/200",
+        }));
+      } catch (error) {
+        console.error("일정 데이터 API 오류 발생: ", error);
+      }
     },
     goToProfile() {
       this.$router.push("/profile");
@@ -139,6 +152,7 @@ export default {
   },
   async mounted() {
     await this.fetchUserData();
+    await this.fetchPlanList();
   },
 };
 </script>
@@ -244,5 +258,45 @@ export default {
 .plan p {
   margin: 5px 0 0;
   color: #888;
+}
+
+.profile-image {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+  cursor: pointer; /* 커서 변경 */
+  position: relative;
+  transition: 0.3s; /* 부드러운 효과 */
+}
+
+.profile-image:hover {
+  opacity: 0.8; /* 호버 시 이미지 투명도 변경 */
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  height: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 1rem;
+  background: rgba(0, 0, 0, 0.5); /* 반투명 검은 배경 */
+  border-radius: 50%;
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.profile-image-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.profile-image-wrapper:hover .image-overlay {
+  opacity: 1; /* 호버 시 텍스트 나타남 */
 }
 </style>
