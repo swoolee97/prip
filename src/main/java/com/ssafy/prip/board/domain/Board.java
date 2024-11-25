@@ -71,6 +71,11 @@ public class Board {
     public void update(String title, String content) {
         this.title = title;
         this.content = content;
+        this.lastModifiedAt = LocalDateTime.now();
+    }
+
+    public void delete() {
+        this.deleted = true;
     }
 
 }

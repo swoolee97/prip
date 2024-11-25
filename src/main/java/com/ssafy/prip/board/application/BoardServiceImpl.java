@@ -87,5 +87,12 @@ public class BoardServiceImpl implements BoardService {
         board.update(updateBoardRequest.getTitle(), updateBoardRequest.getContent());
     }
 
+    @Override
+    @Transactional
+    public void deleteBoard(Long id) {
+        Board board = boardRepository.findById(id).orElseThrow();
+        board.delete();
+    }
+
 
 }

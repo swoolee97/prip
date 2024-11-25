@@ -1,4 +1,4 @@
-package com.ssafy.prip.comment;
+package com.ssafy.prip.comment.dto;
 
 import lombok.Getter;
 
