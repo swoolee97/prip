@@ -1,5 +1,6 @@
 package com.ssafy.prip.user.domain;
 
+import com.ssafy.prip.plan.domain.PlanLike;
 import com.ssafy.prip.user.enums.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,7 +9,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,6 +51,9 @@ public class User {
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    @OneToMany(mappedBy = "user")
+    private List<PlanLike> planLikes;
 
     @Column(name = "is_deleted")
     private boolean isDeleted;

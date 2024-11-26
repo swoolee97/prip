@@ -7,14 +7,18 @@ import com.ssafy.prip.place.infrastructure.PlaceRepository;
 import com.ssafy.prip.plan.PlanNotFoundException;
 import com.ssafy.prip.plan.domain.Plan;
 import com.ssafy.prip.plan.domain.PlanDetail;
+import com.ssafy.prip.plan.domain.PlanLike;
 import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailDto;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
+import com.ssafy.prip.plan.dto.PlanLikeRequest;
 import com.ssafy.prip.plan.dto.UpdatePlanRequest;
 import com.ssafy.prip.plan.enums.Region;
+import com.ssafy.prip.plan.infrastructure.PlanLikeRepository;
 import com.ssafy.prip.plan.infrastructure.PlanRepository;
 import com.ssafy.prip.user.domain.User;
+import com.ssafy.prip.user.infrastructure.UserRepository;
 import java.io.IOException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -35,12 +39,23 @@ public class PlanServiceImpl implements PlanService {
     private final PlaceRepository placeRepository;
     @Value("${cloud.aws.s3.profileImageBucketName}")
     private String BUCKET_NAME;
+    private final PlanLikeRepository planLikeRepository;
+    private final UserRepository userRepository;
 
     @Override
     public Page<PlanInfoDto> findPlansByRegion(String regionName, Pageable pageable) {
         Region region = Region.valueOf(regionName);
         Page<Plan> plans = planRepository.findPlansByRegionAndIsPrivateFalseOrderByIdDesc(region, pageable);
-        return plans.map(PlanInfoDto::from);
+        User user;
+        try {
+            user = userDetailsService.getUserByContextHolder();
+        } catch (ClassCastException e) {
+            return plans.map(plan -> PlanInfoDto.from(plan, false));
+        }
+        List<Long> likedPlanIds = user.getPlanLikes().stream()
+                .map(planLike -> planLike.getPlan().getId()).toList();
+        System.out.println(likedPlanIds);
+        return plans.map(plan -> PlanInfoDto.from(plan, likedPlanIds.contains(plan.getId())));
     }
 
     @Override
@@ -93,9 +108,12 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     public List<PlanInfoDto> findPlansByUserId(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow();
+        List<PlanLike> planLikes = user.getPlanLikes();
         return planRepository.findByUserId(userId)
                 .stream()
-                .map(PlanInfoDto::from)
+                .map(plan -> PlanInfoDto.from(plan,
+                        planLikes.contains(PlanLike.builder().user(user).plan(plan).build())))
                 .toList();
     }
 
@@ -117,5 +135,19 @@ public class PlanServiceImpl implements PlanService {
                 }).toList();
         plan.updatePlanDetails(request.getTitle(), request.getDescription(), request.getTotalDays(), planDetails,
                 imagePath);
+    }
+
+    @Override
+    @Transactional
+    public void togglePlanLike(PlanLikeRequest planLikeRequest) {
+        User user = userDetailsService.getUserByContextHolder();
+        Plan plan = planRepository.findById(planLikeRequest.getId()).orElseThrow();
+        planLikeRepository.findPlanLikeByUserAndPlan(user, plan).ifPresentOrElse(
+                (planLike) -> planLikeRepository.delete(planLike),
+                () -> planLikeRepository.save(PlanLike.builder()
+                        .plan(plan)
+                        .user(user)
+                        .build())
+        );
     }
 }

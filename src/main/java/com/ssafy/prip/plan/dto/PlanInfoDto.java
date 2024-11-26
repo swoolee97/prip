@@ -12,13 +12,15 @@ public class PlanInfoDto {
     private String title;
     private String description;
     private String imageUrl;
+    private boolean liked;
 
-    public static PlanInfoDto from(Plan plan) {
+    public static PlanInfoDto from(Plan plan, boolean liked) {
         return PlanInfoDto.builder()
                 .id(plan.getId())
                 .title(plan.getTitle())
                 .description(plan.getDescription())
                 .imageUrl(plan.getImagePath())
+                .liked(liked)
                 .build();
     }
 }

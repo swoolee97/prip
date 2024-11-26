@@ -3,6 +3,7 @@ package com.ssafy.prip.plan.application;
 import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
+import com.ssafy.prip.plan.dto.PlanLikeRequest;
 import com.ssafy.prip.plan.dto.UpdatePlanRequest;
 import java.io.IOException;
 import java.util.List;
@@ -21,4 +22,6 @@ public interface PlanService {
     List<PlanInfoDto> findPlansByUserId(Long userId);
 
     void updatePlan(UpdatePlanRequest updatePlanRequest, MultipartFile image) throws IOException;
+
+    void togglePlanLike(PlanLikeRequest planLikeRequest);
 }
