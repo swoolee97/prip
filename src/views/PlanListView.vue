@@ -19,7 +19,9 @@
 
 <script>
 import axios from "axios"; // Axios for HTTP requests
+import authAxios from "@/utils/authAxios";
 import PlanList from "@/components/PlanList.vue";
+import { useAuthStore } from "@/stores/auth"; // Pinia 스토어 사용
 
 export default {
   name: "PlanListView",
@@ -48,10 +50,15 @@ export default {
       this.loading = true;
 
       try {
-        const response = await axios.get(`/api/plan`, {
-          params: { region: this.region, page: this.page, size: this.size },
-        });
-
+        const params = {
+          region: this.region,
+          page: this.page,
+          size: this.size,
+        };
+        const authStore = useAuthStore();
+        const response = authStore.isAuthorized()
+          ? await authAxios.get(`/api/plan`, { params })
+          : await axios.get(`/api/plan`, { params });
         const data = response.data;
 
         this.plans = [...this.plans, ...data.content]; // 기존 플랜에 추가
@@ -71,6 +78,27 @@ export default {
         window.innerHeight + window.scrollY >= document.body.offsetHeight - 50;
       if (scrollBottom) {
         this.fetchPlans(); // 스크롤이 끝에 도달하면 플랜 추가 요청
+      }
+    },
+    async handleLikeToggle({ id, liked }) {
+      // 1. 로컬 데이터 업데이트 (즉시 반영)
+      const planIndex = this.plans.findIndex((plan) => plan.id === id);
+      if (planIndex !== -1) {
+        this.plans[planIndex].liked = liked;
+      }
+
+      try {
+        // 2. 서버로 좋아요 요청 보내기
+        await authAxios.post("/api/plan/like", { id });
+        console.log(
+          `플랜 ID ${id}의 좋아요 상태가 ${liked ? "추가" : "삭제"}되었습니다.`
+        );
+      } catch (error) {
+        console.error("좋아요 상태 변경 중 오류 발생:", error);
+        // 3. 요청 실패 시 로컬 상태 복구
+        if (planIndex !== -1) {
+          this.plans[planIndex].liked = !liked;
+        }
       }
     },
   },

@@ -7,7 +7,9 @@
       :title="plan.title"
       :description="plan.description"
       :imageUrl="plan.imageUrl"
+      :liked="plan.liked"
       @plan-click="$emit('plan-click', $event)"
+      @like-toggle="$emit('like-toggle', $event)"
     />
   </div>
 </template>
