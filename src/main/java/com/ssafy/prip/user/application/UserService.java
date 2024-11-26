@@ -3,8 +3,12 @@ package com.ssafy.prip.user.application;
 import com.ssafy.prip.auth.application.AuthService;
 import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.mail.dto.CheckCodeDTO;
+import com.ssafy.prip.plan.domain.Plan;
+import com.ssafy.prip.plan.domain.PlanLike;
+import com.ssafy.prip.plan.dto.PlanInfoDto;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.dto.UpdatePasswordRequest;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -46,5 +50,11 @@ public class UserService {
         User user = userDetailsService.getUserByContextHolder();
 //        System.out.println(userDetailsService.getAuthentication());
         user.updateNickname(nickname);
+    }
+
+    public List<PlanInfoDto> getMyLikedPlanInfos() {
+        User user = userDetailsService.getUserByContextHolder();
+        List<Plan> plans = user.getPlanLikes().stream().map(PlanLike::getPlan).toList();
+        return plans.stream().map(plan -> PlanInfoDto.from(plan, true)).toList();
     }
 }

@@ -2,6 +2,7 @@ package com.ssafy.prip.user.api;
 
 import com.ssafy.prip.S3.S3Service;
 import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
+import com.ssafy.prip.plan.dto.PlanInfoDto;
 import com.ssafy.prip.user.application.UserService;
 import com.ssafy.prip.user.domain.User;
 import com.ssafy.prip.user.dto.UpdateNicknameRequest;
@@ -9,6 +10,7 @@ import com.ssafy.prip.user.dto.UpdatePasswordRequest;
 import com.ssafy.prip.user.dto.UserMyPageResponse;
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -70,5 +72,10 @@ public class UserController {
     public ResponseEntity<?> updateNickname(@RequestBody UpdateNicknameRequest request) {
         userService.updateNickname(request.getNickname());
         return ResponseEntity.ok("닉네임이 성공적으로 변경되었습니다.");
+    }
+
+    @GetMapping("/liked")
+    public ResponseEntity<List<PlanInfoDto>> getMyLikedPlans() {
+        return ResponseEntity.ok(userService.getMyLikedPlanInfos());
     }
 }

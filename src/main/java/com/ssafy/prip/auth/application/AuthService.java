@@ -93,6 +93,7 @@ public class AuthService {
                 .id(user.getId())
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
+                .profileImage(user.getProfileImage())
                 .build();
     }
 
