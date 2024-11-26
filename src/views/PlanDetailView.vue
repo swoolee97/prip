@@ -64,6 +64,7 @@ export default {
         .map((detail) => ({
           id: detail.placeId,
           title: detail.placeName,
+          address: detail.placeAddress,
           category: detail.category,
           imageUrl: detail.imageUrl || "https://via.placeholder.com/50",
           contentType: detail.contentType,
