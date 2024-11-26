@@ -28,6 +28,7 @@
         type="text"
         placeholder="장소명을 입력하세요"
         v-model="searchQuery"
+        @keyup.enter="emitSearch"
       />
       <button @click="search">
         <!-- <img src="search-icon.png" alt="search icon" /> -->
@@ -71,6 +72,11 @@ export default {
     applyFilter(filter) {
       // 필터 적용 로직 (추후 구현)
       console.log("필터:", filter);
+    },
+    emitSearch() {
+      if (this.searchQuery.trim()) {
+        this.$emit("search", this.searchQuery.trim()); // 부모 컴포넌트로 검색어 전달
+      }
     },
   },
 };

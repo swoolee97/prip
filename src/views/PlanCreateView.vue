@@ -2,7 +2,7 @@
   <div class="main-container">
     <!-- 왼쪽: PlaceList -->
     <div class="sidebar">
-      <HeaderSearch :region="region" />
+      <HeaderSearch :region="region" @search="handleSearch" />
       <PlaceList
         :places="currentTab === 'search' ? searchPlaces : nearbyPlaces"
         :current-tab="currentTab"
@@ -96,6 +96,7 @@ export default {
   },
   data() {
     return {
+      currentKeyword: "", // 현재 검색 키워드
       currentDay: 1,
       days: [{ day: 1, places: [] }],
       searchPlaces: [],
@@ -241,52 +242,52 @@ export default {
         p.id === placeId ? { ...p, isAdded } : p
       );
     },
-    async fetchSearchPlaces() {
-      if (this.loading || this.lastPage) return;
-      this.loading = true;
+    // async fetchDefaultPlaces() {
+    //   if (this.loading || this.lastPage) return;
+    //   this.loading = true;
 
-      try {
-        const response = await authAxios.get("/api/place", {
-          params: {
-            contentType: "ATTRACTION",
-            region: this.region,
-            page: this.page,
-            size: this.size,
-          },
-        });
+    //   try {
+    //     const response = await authAxios.get("/api/place", {
+    //       params: {
+    //         contentType: "ATTRACTION",
+    //         region: this.region,
+    //         page: this.page,
+    //         size: this.size,
+    //       },
+    //     });
 
-        const data = response.data.content;
+    //     const data = response.data.content;
 
-        if (data.length === 0) {
-          this.lastPage = true;
-        } else {
-          this.searchPlaces = [
-            ...this.searchPlaces,
-            ...data.map((place) => ({
-              id: place.id,
-              imageUrl: "/default-image.jpg",
-              title: place.name,
-              address: place.address,
-              latitude: place.latitude,
-              longitude: place.longitude,
-              contentType: place.contentType,
-              isAdded: false,
-            })),
-          ];
-        }
-        this.page += 1;
-      } catch (error) {
-        console.error("장소 데이터를 가져오는 중 오류가 발생했습니다:", error);
-      } finally {
-        this.loading = false;
-      }
-    },
+    //     if (data.length === 0) {
+    //       this.lastPage = true;
+    //     } else {
+    //       this.searchPlaces = [
+    //         ...this.searchPlaces,
+    //         ...data.map((place) => ({
+    //           id: place.id,
+    //           imageUrl: "/default-image.jpg",
+    //           title: place.name,
+    //           address: place.address,
+    //           latitude: place.latitude,
+    //           longitude: place.longitude,
+    //           contentType: place.contentType,
+    //           isAdded: false,
+    //         })),
+    //       ];
+    //     }
+    //     this.page += 1;
+    //   } catch (error) {
+    //     console.error("장소 데이터를 가져오는 중 오류가 발생했습니다:", error);
+    //   } finally {
+    //     this.loading = false;
+    //   }
+    // },
     async fetchNearbyPlaces(latitude, longitude) {
       if (this.loading || this.lastPage) return;
       this.loading = true;
 
       try {
-        const response = await authAxios.get("/api/place/nearby", {
+        const response = await axios.get("/api/place/nearby", {
           params: {
             longitude,
             latitude,
@@ -323,16 +324,15 @@ export default {
         this.loading = false;
       }
     },
-    fetchMorePlaces() {
-      if (this.currentTab === "search") {
-        this.fetchSearchPlaces();
-      } else if (this.currentTab === "nearby" && this.activePlace) {
-        this.fetchNearbyPlaces(
-          this.activePlace.latitude,
-          this.activePlace.longitude
-        );
-      }
-    },
+    // fetchMorePlaces() {
+    //   if (this.currentTab === "search") {
+    //   } else if (this.currentTab === "nearby" && this.activePlace) {
+    //     this.fetchNearbyPlaces(
+    //       this.activePlace.latitude,
+    //       this.activePlace.longitude
+    //     );
+    //   }
+    // },
     handlePlaceCardActivation(place) {
       if (this.activePlace?.id === place.id) {
         this.activePlace = null;
@@ -347,9 +347,88 @@ export default {
         this.fetchNearbyPlaces(place.latitude, place.longitude);
       }
     },
+    async fetchMorePlaces() {
+      if (this.loading || this.lastPage) return; // 요청 중이거나 마지막 페이지면 함수 종료
+      this.loading = true;
+
+      try {
+        if (this.currentTab === "search") {
+          const response = await axios.get("/api/place/search", {
+            params: {
+              region: this.region,
+              keyword: this.currentKeyword,
+              page: this.page,
+              size: this.size,
+            },
+          });
+
+          this.searchPlaces = [
+            ...this.searchPlaces,
+            ...response.data.content.map((place) => ({
+              id: place.id,
+              imageUrl: "/default-image.jpg",
+              title: place.name,
+              address: place.address,
+              latitude: place.latitude,
+              longitude: place.longitude,
+              contentType: place.contentType,
+            })),
+          ];
+
+          this.page += 1;
+          this.lastPage = response.data.last;
+        } else if (this.currentTab === "nearby" && this.activePlace) {
+          this.fetchNearbyPlaces(
+            this.activePlace.latitude,
+            this.activePlace.longitude
+          );
+        } else {
+          this.fetchDefaultPlaces();
+        }
+      } catch (error) {
+        console.error("추가 데이터를 가져오는 중 오류가 발생했습니다:", error);
+      } finally {
+        this.loading = false; // 로딩 종료
+      }
+    },
+
+    async handleSearch(keyword) {
+      console.log(keyword);
+      this.page = 0; // 페이지 초기화
+      this.lastPage = false; // 마지막 페이지 여부 초기화
+      this.searchPlaces = []; // 기존 검색 결과 초기화
+      this.currentKeyword = keyword;
+
+      try {
+        const response = await axios.get("/api/place/search", {
+          params: {
+            region: this.region,
+            keyword: this.currentKeyword,
+            page: this.page,
+            size: this.size,
+          },
+        });
+
+        // 검색 결과 업데이트
+        this.searchPlaces = response.data.content.map((place) => ({
+          id: place.id,
+          imageUrl: "/default-image.jpg", // 기본 이미지
+          title: place.name,
+          address: place.address,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          contentType: place.contentType,
+        }));
+
+        this.page += 1;
+        this.lastPage = response.data.last;
+      } catch (error) {
+        console.error("검색 중 오류가 발생했습니다:", error);
+      }
+    },
   },
   created() {
-    this.fetchSearchPlaces();
+    // this.fetchSearchPlaces();
   },
 };
 </script>
