@@ -123,11 +123,13 @@ export const useAuthStore = defineStore("auth", {
             Authorization: `Bearer ${this.token}`, // Access Token 포함
           },
         });
+        console.log(response.data);
         const { id, profileImage } = response.data;
 
         // 유저 정보 상태 업데이트
         this.setId(id);
         this.setProfileImage(profileImage);
+        console.log(this.id);
 
         return response.data; // MyPageInfo 반환
       } catch (error) {
