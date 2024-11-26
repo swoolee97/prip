@@ -16,6 +16,7 @@ import MyPageView from "@/views/MyPageView.vue";
 import ProfileView from "@/views/ProfileView.vue";
 import BoardDetailView from "@/views/BoardDetailView.vue";
 import EditPostView from "@/views/EditPostView.vue";
+import MyPlanView from "@/views/MyPlanView.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomeView },
@@ -63,6 +64,11 @@ const routes = [
     name: "EditPostView",
     component: EditPostView,
     props: true,
+  },
+  {
+    path: "/plan/:id",
+    name: "MyPlanView",
+    component: MyPlanView,
   },
 ];
 
