@@ -15,6 +15,7 @@ public class PlaceDto {
     private BigDecimal latitude;
     private BigDecimal longitude;
     private String contentType;
+    private String imageUrl;
 
     public static PlaceDto from(Place place) {
         return PlaceDto.builder()
@@ -24,6 +25,7 @@ public class PlaceDto {
                 .latitude(place.getLatitude())
                 .longitude(place.getLongitude())
                 .contentType(place.getContentType().name())
+                .imageUrl(place.getImageUrl())
                 .build();
     }
 

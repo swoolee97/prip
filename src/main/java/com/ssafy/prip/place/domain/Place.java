@@ -42,4 +42,7 @@ public class Place {
     @Enumerated(EnumType.STRING)
     private ContentType contentType;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
 }
