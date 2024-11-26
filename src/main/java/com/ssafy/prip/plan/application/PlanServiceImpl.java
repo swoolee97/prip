@@ -109,11 +109,12 @@ public class PlanServiceImpl implements PlanService {
     @Override
     public List<PlanInfoDto> findPlansByUserId(Long userId) {
         User user = userRepository.findById(userId).orElseThrow();
-        List<PlanLike> planLikes = user.getPlanLikes();
+        List<Long> likedPlanIds = user.getPlanLikes().stream()
+                .map(planLike -> planLike.getPlan().getId()).toList();
         return planRepository.findByUserId(userId)
                 .stream()
                 .map(plan -> PlanInfoDto.from(plan,
-                        planLikes.contains(PlanLike.builder().user(user).plan(plan).build())))
+                        likedPlanIds.contains(plan.getId())))
                 .toList();
     }
 
