@@ -11,5 +11,7 @@ public class PlanDetailResponse {
     private String title;
     private String description;
     private Integer totalDays;
+    private String region;
+    private String imageUrl;
     private List<PlanDetailDto> details;
 }

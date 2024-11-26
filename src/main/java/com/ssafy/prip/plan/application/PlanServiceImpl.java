@@ -11,6 +11,7 @@ import com.ssafy.prip.plan.dto.PlanCreateRequest;
 import com.ssafy.prip.plan.dto.PlanDetailDto;
 import com.ssafy.prip.plan.dto.PlanDetailResponse;
 import com.ssafy.prip.plan.dto.PlanInfoDto;
+import com.ssafy.prip.plan.dto.UpdatePlanRequest;
 import com.ssafy.prip.plan.enums.Region;
 import com.ssafy.prip.plan.infrastructure.PlanRepository;
 import com.ssafy.prip.user.domain.User;
@@ -55,6 +56,8 @@ public class PlanServiceImpl implements PlanService {
                 .planId(plan.getId())
                 .title(plan.getTitle())
                 .description(plan.getDescription())
+                .region(plan.getRegion().name())
+                .imageUrl(plan.getImagePath())
                 .totalDays(plan.getTotalDays())
                 .details(details)
                 .build();
@@ -94,5 +97,25 @@ public class PlanServiceImpl implements PlanService {
                 .stream()
                 .map(PlanInfoDto::from)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public void updatePlan(UpdatePlanRequest request, MultipartFile image) throws IOException {
+        String imagePath = s3Service.uploadImageFile(image, BUCKET_NAME);
+        Plan plan = planRepository.findById(request.getId()).orElseThrow();
+
+        List<PlanDetail> planDetails = request.getDailyPlans()
+                .stream().map(dailyPlanDto -> {
+                    Place place = placeRepository.findById(dailyPlanDto.getPlaceId()).orElseThrow();
+                    return PlanDetail.builder()
+                            .day(dailyPlanDto.getDay())
+                            .order(dailyPlanDto.getOrder())
+                            .plan(plan)
+                            .place(place)
+                            .build();
+                }).toList();
+        plan.updatePlanDetails(request.getTitle(), request.getDescription(), request.getTotalDays(), planDetails,
+                imagePath);
     }
 }

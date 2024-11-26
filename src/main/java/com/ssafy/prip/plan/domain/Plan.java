@@ -28,6 +28,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Table(name = "plan")
 public class Plan {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -54,7 +55,7 @@ public class Plan {
     @Column(name = "image_path")
     private String imagePath;
 
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.PERSIST, orphanRemoval = true)
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PlanDetail> planDetails;
 
     public void addPlanDetail(PlanDetail planDetail) {
@@ -63,4 +64,19 @@ public class Plan {
         }
         planDetails.add(planDetail);
     }
+
+    public void updatePlanDetails(String title, String description, Integer totalDays, List<PlanDetail> planDetails,
+                                  String imagePath) {
+        this.title = title;
+        this.description = description;
+        this.totalDays = totalDays;
+        this.imagePath = imagePath;
+        if (this.planDetails != null) {
+            this.planDetails.clear();
+        } else {
+            planDetails = new ArrayList<>();
+        }
+        planDetails.forEach(planDetail -> this.planDetails.add(planDetail));
+    }
+
 }
