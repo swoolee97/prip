@@ -14,6 +14,7 @@ public class PlanDetailDto {
     private String category;
     private Integer placeId;
     private String placeName;
+    private String placeAddress;
     private String contentType;
     private BigDecimal longitude;
     private BigDecimal latitude;
@@ -26,6 +27,7 @@ public class PlanDetailDto {
                 .category(place.getCategory())
                 .placeId(place.getId())
                 .placeName(place.getName())
+                .placeAddress(place.getAddress())
                 .longitude(place.getLongitude())
                 .latitude(place.getLatitude())
                 .contentType(place.getContentType().name())
