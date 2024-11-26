@@ -305,7 +305,7 @@ export default {
         } else {
           const newPlaces = data.map((place) => ({
             id: place.id,
-            imageUrl: "/default-image.jpg",
+            imageUrl: place.imageUrl,
             title: place.name,
             address: place.address,
             latitude: place.latitude,
@@ -368,12 +368,13 @@ export default {
             ...this.searchPlaces,
             ...response.data.content.map((place) => ({
               id: place.id,
-              imageUrl: "/default-image.jpg",
+              // imageUrl: "/default-image.jpg",
               title: place.name,
               address: place.address,
               latitude: place.latitude,
               longitude: place.longitude,
               contentType: place.contentType,
+              imageUrl: place.imageUrl,
             })),
           ];
 
@@ -414,7 +415,7 @@ export default {
         // 검색 결과 업데이트
         this.searchPlaces = response.data.content.map((place) => ({
           id: place.id,
-          imageUrl: "/default-image.jpg", // 기본 이미지
+          imageUrl: place.imageUrl, // 기본 이미지
           title: place.name,
           address: place.address,
           latitude: place.latitude,

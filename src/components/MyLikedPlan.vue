@@ -88,7 +88,7 @@ export default {
 
 .plan-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr); /* 2열 그리드 */
+  grid-template-columns: repeat(4, 1fr); /* 4열 그리드 */
   gap: 20px; /* 카드 간격 */
 }
 </style>
