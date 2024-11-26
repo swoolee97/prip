@@ -83,7 +83,7 @@
 
 <script>
 import axios from "axios";
-import { useAuthStore } from "@/stores/auth";
+// import { useAuthStore } from "@/stores/auth";
 import authAxios from "@/utils/authAxios";
 import HeaderSearch from "@/components/HeaderSearch.vue";
 import PlaceList from "@/components/PlaceList.vue";
