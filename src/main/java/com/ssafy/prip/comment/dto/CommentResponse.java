@@ -19,11 +19,15 @@ public class CommentResponse {
 
     public static CommentResponse from(Comment comment) {
         User writer = comment.getUser();
+        String nickname = writer.getNickname();
+        if (writer.isDeleted()) {
+            nickname = "탈퇴한 회원";
+        }
         return CommentResponse.builder()
                 .id(comment.getId())
                 .writerId(writer.getId())
                 .content(comment.getContent())
-                .writerNickname(writer.getNickname())
+                .writerNickname(nickname)
                 .createdAt(comment.getCreatedAt())
                 .lastModifiedAt(comment.getLastModifiedAt())
                 .build();

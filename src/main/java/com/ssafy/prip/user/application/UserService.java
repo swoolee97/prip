@@ -40,4 +40,11 @@ public class UserService {
         String encodedPassword = passwordEncoder.encode(updatePasswordRequest.getNewPassword());
         user.updatePassword(encodedPassword);
     }
+
+    @Transactional
+    public void updateNickname(String nickname) {
+        User user = userDetailsService.getUserByContextHolder();
+//        System.out.println(userDetailsService.getAuthentication());
+        user.updateNickname(nickname);
+    }
 }

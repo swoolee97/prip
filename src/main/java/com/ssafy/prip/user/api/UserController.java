@@ -4,6 +4,7 @@ import com.ssafy.prip.S3.S3Service;
 import com.ssafy.prip.auth.application.UserDetailsServiceImpl;
 import com.ssafy.prip.user.application.UserService;
 import com.ssafy.prip.user.domain.User;
+import com.ssafy.prip.user.dto.UpdateNicknameRequest;
 import com.ssafy.prip.user.dto.UpdatePasswordRequest;
 import com.ssafy.prip.user.dto.UserMyPageResponse;
 import jakarta.validation.Valid;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -62,5 +64,11 @@ public class UserController {
     public ResponseEntity<?> updatePassword(@Valid @RequestBody UpdatePasswordRequest request) {
         userService.updatePassword(request);
         return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
+    }
+
+    @PatchMapping("/nickname")
+    public ResponseEntity<?> updateNickname(@RequestBody UpdateNicknameRequest request) {
+        userService.updateNickname(request.getNickname());
+        return ResponseEntity.ok("닉네임이 성공적으로 변경되었습니다.");
     }
 }

@@ -18,11 +18,14 @@ public class BoardInfoDto {
 
     public static BoardInfoDto from(Board board) {
         User writer = board.getUser();
-
+        String nickname = writer.getNickname();
+        if (writer.isDeleted()) {
+            nickname = "탈퇴한 회원";
+        }
         return BoardInfoDto.builder()
                 .id(board.getId())
                 .writerId(writer.getId())
-                .writerNickname(writer.getNickname())
+                .writerNickname(nickname)
                 .title(board.getTitle())
                 .likes(board.getLikes())
                 .createdAt(board.getCreatedAt())

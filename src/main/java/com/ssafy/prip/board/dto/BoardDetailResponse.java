@@ -1,6 +1,7 @@
 package com.ssafy.prip.board.dto;
 
 import com.ssafy.prip.board.domain.Board;
+import com.ssafy.prip.user.domain.User;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -20,11 +21,16 @@ public class BoardDetailResponse {
     private Boolean isWriter;
 
     public static BoardDetailResponse from(Board board, Boolean isWriter, Boolean liked) {
+        User user = board.getUser();
+        String nickname = user.getNickname();
+        if (user.isDeleted()) {
+            nickname = "탈퇴한 회원";
+        }
         return BoardDetailResponse.builder()
                 .id(board.getId())
                 .title(board.getTitle())
                 .content(board.getContent())
-                .writerNickname(board.getUser().getNickname())
+                .writerNickname(nickname)
                 .liked(liked)
                 .likes(board.getLikes())
                 .createdAt(board.getCreatedAt())
