@@ -126,6 +126,7 @@ export default {
         const success = await authStore.login(this.signInData);
         if (success) {
           alert("로그인 성공!");
+          console.log("access token: ", authStore.accessToken);
           this.$router.push("/"); // 메인 페이지로 이동
         } else {
           alert("로그인에 실패했습니다.");

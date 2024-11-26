@@ -3,7 +3,8 @@
     <div class="profile-header">
       <h2>프로필 관리</h2>
     </div>
-    <form class="profile-form" @submit.prevent="saveProfile">
+    <div class="profile-form">
+      <!-- 닉네임 변경 -->
       <div class="form-group">
         <label for="nickname">닉네임</label>
         <input
@@ -12,7 +13,10 @@
           type="text"
           placeholder="닉네임 입력"
         />
+        <button type="button" @click="updateNickname">닉네임 저장</button>
       </div>
+
+      <!-- 이메일 (수정 불가) -->
       <div class="form-group">
         <label for="email">이메일</label>
         <input
@@ -23,6 +27,8 @@
           disabled
         />
       </div>
+
+      <!-- 비밀번호 재설정 -->
       <div class="form-group">
         <label for="reset-password">비밀번호 재설정</label>
         <div>
@@ -52,30 +58,32 @@
           </button>
         </div>
       </div>
+
+      <!-- 회원탈퇴 -->
       <div class="form-group">
         <label for="delete-account">회원탈퇴</label>
         <button type="button" @click="deleteAccount" class="delete-button">
           회원탈퇴
         </button>
       </div>
-      <div class="buttons">
+      <div class="form-group">
+        <label for="go-back">돌아가기</label>
         <button type="button" @click="goBack">돌아가기</button>
-        <button type="submit">저장</button>
       </div>
-    </form>
+    </div>
   </div>
 </template>
 
 <script>
 import { useAuthStore } from "@/stores/auth"; // Pinia store for authentication
 import axios from "axios";
+import authAxios from "@/utils/authAxios"; // Axios instance with authentication header
 
 export default {
   data() {
     return {
       nickname: "",
       email: "",
-      profileImage: null,
       isCodeSent: false, // 인증 코드 전송 여부
       authCode: "", // 입력받은 인증 코드
       newPassword: "", // 새 비밀번호
@@ -89,9 +97,26 @@ export default {
         const userData = await authStore.fetchMyInfo();
         this.nickname = userData.nickname;
         this.email = userData.email;
-        this.profileImage = userData.profileImage; // 프로필 이미지 URL
       } catch (error) {
         console.error("프로필 데이터를 가져오는 중 오류 발생:", error);
+      }
+    },
+    // 닉네임 업데이트
+    async updateNickname() {
+      if (!this.nickname.trim()) {
+        alert("닉네임을 입력해주세요.");
+        return;
+      }
+
+      try {
+        const response = await authAxios.patch("/api/users/nickname", {
+          nickname: this.nickname,
+        });
+        console.log(response);
+        alert("닉네임이 성공적으로 저장되었습니다.");
+      } catch (error) {
+        console.error("닉네임 저장 실패:", error);
+        alert("닉네임 저장 중 오류가 발생했습니다.");
       }
     },
     async requestResetCode() {
@@ -112,7 +137,7 @@ export default {
         return;
       }
       try {
-        const response = await axios.post("/api/users/password", {
+        const response = await authAxios.post("/api/users/password", {
           email: this.email,
           code: this.authCode,
           newPassword: this.newPassword,
@@ -130,17 +155,15 @@ export default {
     async deleteAccount() {
       if (confirm("정말로 회원탈퇴 하시겠습니까?")) {
         try {
-          await axios.delete("/api/users/delete"); // 회원탈퇴 API 호출
+          await authAxios.delete("/api/users/delete"); // 회원탈퇴 API 호출
           alert("계정이 성공적으로 삭제되었습니다.");
+          useAuthStore().logout(); // 로그아웃
           this.$router.push("/"); // 홈으로 리다이렉트
         } catch (error) {
           console.error("회원탈퇴 실패:", error);
           alert("회원탈퇴 중 오류가 발생했습니다.");
         }
       }
-    },
-    saveProfile() {
-      alert("프로필이 저장되었습니다!");
     },
     goBack() {
       this.$router.push("/mypage");

@@ -3,7 +3,7 @@
     <div class="mypage-header">
       <div class="profile">
         <img
-          :src="profileImage"
+          :src="profileImage ? profileImage : '@/assets/default-profile.png'"
           alt="Profile"
           @click="triggerFileUpload"
           class="profile-image"
