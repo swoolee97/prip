@@ -35,4 +35,12 @@ public class PlaceController {
         return ResponseEntity.ok(places);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<Page<PlaceDto>> searchPlaces(@RequestParam String region,
+                                                       @RequestParam String keyword,
+                                                       Pageable pageable) {
+        Page<PlaceDto> places = placeService.searchPlaces(region, keyword, pageable);
+        return ResponseEntity.ok(places);
+    }
+
 }

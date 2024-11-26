@@ -8,4 +8,6 @@ public interface PlaceService {
     Page<PlaceDto> getPlacesByRegionAndContentType(String region, String contentType, Pageable pageable);
 
     Page<PlaceDto> getNearbyPlaces(Double latitude, Double longitude, String region, Pageable pageable);
+
+    Page<PlaceDto> searchPlaces(String region, String keyword, Pageable pageable);
 }

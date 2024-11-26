@@ -1,6 +1,7 @@
 package com.ssafy.prip.place.domain;
 
 import com.ssafy.prip.plan.enums.ContentType;
+import com.ssafy.prip.plan.enums.Region;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -33,7 +34,8 @@ public class Place {
     // 상세 카테고리
     private String category;
 
-    private String region;
+    @Enumerated(EnumType.STRING)
+    private Region region;
 
     // 관광지, 음식점, 숙소
     @Column(name = "content_type")

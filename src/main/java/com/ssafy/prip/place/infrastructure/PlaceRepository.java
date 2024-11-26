@@ -2,6 +2,7 @@ package com.ssafy.prip.place.infrastructure;
 
 import com.ssafy.prip.place.domain.Place;
 import com.ssafy.prip.plan.enums.ContentType;
+import com.ssafy.prip.plan.enums.Region;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PlaceRepository extends JpaRepository<Place, Integer> {
-    Page<Place> getPlacesByRegionAndContentType(String region, ContentType contentType, Pageable pageable);
+    Page<Place> getPlacesByRegionAndContentType(Region region, ContentType contentType, Pageable pageable);
 
     @Query(value = """
             SELECT * 
@@ -25,4 +26,6 @@ public interface PlaceRepository extends JpaRepository<Place, Integer> {
                 AND p.region = :region
             """, nativeQuery = true)
     Page<Place> findNearbyPlaces(Double longitude, Double latitude, String region, Pageable pageable);
+
+    Page<Place> findPlacesByRegionAndNameLike(Region region, String keyword, Pageable pageable);
 }
