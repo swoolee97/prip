@@ -433,7 +433,6 @@ export default {
 };
 </script>
 
-
 <style scoped>
 .main-container {
   display: flex;
@@ -463,8 +462,8 @@ export default {
 }
 .create-plan-button {
   position: absolute;
-  bottom: 20px;
-  right: 20px;
+  bottom: 35px;
+  right: 90px;
   padding: 10px 20px;
   background-color: #4caf50;
   color: white;
