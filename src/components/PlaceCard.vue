@@ -16,10 +16,18 @@
         <div class="place-address">{{ place.address }}</div>
       </div>
     </div>
-    <button v-if="showAddButton" class="add-button" @click.stop="addToSchedule">
+    <button
+      v-if="!hideButtons && showAddButton"
+      class="add-button"
+      @click.stop="addToSchedule"
+    >
       +
     </button>
-    <button v-else class="remove-button" @click.stop="removeFromSchedule">
+    <button
+      v-if="!hideButtons && showRemoveButton"
+      class="remove-button"
+      @click.stop="removeFromSchedule"
+    >
       -
     </button>
   </div>
@@ -44,6 +52,10 @@ export default {
     showRemoveButton: {
       type: Boolean,
       default: false,
+    },
+    hideButtons: {
+      type: Boolean,
+      default: false, // 기본값은 버튼을 보이도록 설정
     },
   },
   emits: ["add-to-schedule", "remove-from-schedule", "activate-place-card"],

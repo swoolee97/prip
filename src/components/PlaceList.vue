@@ -28,6 +28,7 @@
         @add-to-schedule="onAddToSchedule"
         @activate-place-card="$emit('activate-place', place)"
         :isActive="place.id === activePlaceId"
+        :hide-buttons="hideButtons"
       />
     </div>
   </div>
@@ -61,6 +62,10 @@ export default {
     activePlaceId: {
       type: String,
       default: null, // 현재 활성화된 장소 ID
+    },
+    hideButtons: {
+      type: Boolean,
+      default: false, // 기본값은 버튼을 보이도록 설정
     },
   },
   emits: ["add-to-schedule", "fetch-more", "change-tab", "activate-place"],

@@ -9,6 +9,7 @@
         :active-place="activePlace"
         @add-to-schedule="handleAddToSchedule"
         @fetch-more="fetchMorePlaces"
+        :hideButtons="false"
       />
     </div>
 
@@ -21,6 +22,7 @@
       @add-day="addDay"
       @remove-from-schedule="handleRemoveFromSchedule"
       @activate-place-card="handlePlaceCardActivation"
+      :hideButtons="false"
     />
 
     <!-- 오른쪽: 지도 -->

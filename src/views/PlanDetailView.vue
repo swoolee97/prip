@@ -14,6 +14,7 @@
         :disableAddButton="true"
         :activePlaceId="activePlaceId"
         @activate-place="setActivePlace"
+        :hideButtons="false"
       />
     </div>
 
