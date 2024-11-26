@@ -5,7 +5,8 @@ import refreshInstance from "@/utils/refreshAxios"; // Refresh Token 전용 Axio
 export const useAuthStore = defineStore("auth", {
   state: () => ({
     token: null, // 현재 Access Token
-    id: null,
+    id: null, // 유저 ID
+    profileImage: null, // 유저 프로필 이미지 URL
   }),
   actions: {
     // Access Token 저장
@@ -16,6 +17,10 @@ export const useAuthStore = defineStore("auth", {
 
     setId(id) {
       this.id = id;
+    },
+
+    setProfileImage(profileImageUrl) {
+      this.profileImage = profileImageUrl;
     },
 
     // Access Token 만료 여부 확인
@@ -40,6 +45,7 @@ export const useAuthStore = defineStore("auth", {
         // Access Token 저장
         this.setToken(accessToken);
         this.setId(id);
+        await this.fetchMyInfo(); // 로그인 후 유저 정보 갱신
         return true;
       } catch (error) {
         console.error("로그인 실패:", error.response?.data || error.message);
@@ -68,6 +74,7 @@ export const useAuthStore = defineStore("auth", {
         return null; // 갱신 실패 시 null 반환
       }
     },
+
     // 새로고침 시 초기 상태 처리
     async initializeAuth() {
       try {
@@ -78,6 +85,7 @@ export const useAuthStore = defineStore("auth", {
           console.log("Access Token 갱신 실패: 인증 상태 유지 불가");
           return;
         }
+        await this.fetchMyInfo(); // 유저 정보 갱신
         console.log("새로고침: 인증 상태 유지 성공");
       } catch (error) {
         console.error("인증 초기화 실패:", error);
@@ -95,8 +103,10 @@ export const useAuthStore = defineStore("auth", {
           withCredentials: true, // 쿠키 포함
         });
 
-        // 로그아웃 성공 시 Access Token 초기화
+        // 로그아웃 성공 시 상태 초기화
         this.token = null;
+        this.id = null;
+        this.profileImage = null;
 
         alert("로그아웃되었습니다.");
       } catch (error) {
@@ -105,7 +115,7 @@ export const useAuthStore = defineStore("auth", {
       }
     },
 
-    // 마이페이지 정보 조회
+    // 마이페이지 정보 조회 및 상태 업데이트
     async fetchMyInfo() {
       try {
         const response = await axios.get("/api/users/my-page", {
@@ -113,6 +123,14 @@ export const useAuthStore = defineStore("auth", {
             Authorization: `Bearer ${this.token}`, // Access Token 포함
           },
         });
+        console.log(response.data);
+        const { id, profileImage } = response.data;
+
+        // 유저 정보 상태 업데이트
+        this.setId(id);
+        this.setProfileImage(profileImage);
+        console.log(this.id);
+
         return response.data; // MyPageInfo 반환
       } catch (error) {
         console.error(
@@ -121,9 +139,13 @@ export const useAuthStore = defineStore("auth", {
         );
       }
     },
+
+    // 인증 상태 확인
     isAuthorized() {
       return this.token !== null && this.token !== ""; // 빈 문자열도 허용하지 않음
     },
+
+    // 게시물 작성자 확인
     isMyContent(id) {
       console.log(this.id);
       return this.id === id;

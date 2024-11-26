@@ -21,7 +21,7 @@
       <!-- 로그인 상태에 따라 버튼을 변경 -->
       <div v-if="isLoggedIn" class="profile">
         <img
-          src="@/assets/default-profile.png"
+          :src="profileImage"
           alt="Profile"
           class="profile-icon"
           @click.stop="toggleMenu"
@@ -36,7 +36,6 @@
     </div>
   </nav>
 </template>
-
 <script>
 import { useAuthStore } from "@/stores/auth";
 
@@ -48,9 +47,15 @@ export default {
     };
   },
   computed: {
+    // 로그인 여부 확인
     isLoggedIn() {
       const authStore = useAuthStore();
       return !!authStore.token; // Access Token 여부로 로그인 상태 확인
+    },
+    // 유저의 프로필 이미지 가져오기
+    profileImage() {
+      const authStore = useAuthStore();
+      return authStore.profileImage || "@/assets/default-profile.png"; // 기본 이미지 설정
     },
   },
   methods: {

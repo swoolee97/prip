@@ -85,7 +85,7 @@
 
 <script>
 import axios from "axios";
-import { useAuthStore } from "@/stores/auth";
+// import { useAuthStore } from "@/stores/auth";
 import authAxios from "@/utils/authAxios";
 import HeaderSearch from "@/components/HeaderSearch.vue";
 import PlaceList from "@/components/PlaceList.vue";
@@ -482,7 +482,6 @@ export default {
 };
 </script>
 
-
 <style scoped>
 .main-container {
   display: flex;
@@ -512,8 +511,8 @@ export default {
 }
 .create-plan-button {
   position: absolute;
-  bottom: 20px;
-  right: 20px;
+  bottom: 35px;
+  right: 90px;
   padding: 10px 20px;
   background-color: #4caf50;
   color: white;
