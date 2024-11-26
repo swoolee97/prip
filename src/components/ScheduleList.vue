@@ -22,6 +22,8 @@
             :is-active="element.id === activePlace?.id"
             @remove-from-schedule="onRemoveFromSchedule"
             @activate-place-card="onActivatePlaceCard"
+            :show-remove-button="!hideButtons"
+            :hide-buttons="hideButtons"
           />
         </template>
       </draggable>
@@ -51,6 +53,11 @@ export default {
     activePlace: {
       type: Object,
       default: null,
+    },
+    hideButtons: {
+      // hideButtons 속성 추가
+      type: Boolean,
+      required: true,
     },
   },
   emits: [

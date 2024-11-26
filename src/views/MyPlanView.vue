@@ -9,6 +9,7 @@
         :active-place="activePlace"
         @add-to-schedule="handleAddToSchedule"
         @fetch-more="fetchMorePlaces"
+        :hideButtons="!isEditing"
       />
     </div>
 
@@ -22,6 +23,7 @@
       @remove-from-schedule="handleRemoveFromSchedule"
       @activate-place-card="handlePlaceCardActivation"
       @update-places-order="handlePlacesOrderUpdate"
+      :hideButtons="!isEditing"
     />
     <!-- 오른쪽: 지도 -->
     <!-- <div class="map-container">
