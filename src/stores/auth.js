@@ -19,6 +19,10 @@ export const useAuthStore = defineStore("auth", {
       this.id = id;
     },
 
+    getId() {
+      return this.id;
+    },
+
     setProfileImage(profileImageUrl) {
       this.profileImage = profileImageUrl;
     },
@@ -40,11 +44,18 @@ export const useAuthStore = defineStore("auth", {
       try {
         console.log("로그인 시도:", signInData);
         const response = await axios.post("/api/auth/sign-in", signInData);
-        const { accessToken, id } = response.data;
-
+        const { accessToken, id, profileImage } = response.data;
+        console.log('##############')
+        console.log(accessToken)
+        console.log('PPPPPPPPPPPPPPPPP')
+        console.log(id)
         // Access Token 저장
+        console.log(11111111)
         this.setToken(accessToken);
+        console.log(2222222)
         this.setId(id);
+        console.log('id :', id)
+        this.setProfileImage(profileImage)
         await this.fetchMyInfo(); // 로그인 후 유저 정보 갱신
         return true;
       } catch (error) {
@@ -123,13 +134,11 @@ export const useAuthStore = defineStore("auth", {
             Authorization: `Bearer ${this.token}`, // Access Token 포함
           },
         });
-        console.log(response.data);
-        const { id, profileImage } = response.data;
+        const { userId, profileImage } = response.data;
 
         // 유저 정보 상태 업데이트
-        this.setId(id);
         this.setProfileImage(profileImage);
-        console.log(this.id);
+        this.setId(userId)
 
         return response.data; // MyPageInfo 반환
       } catch (error) {
