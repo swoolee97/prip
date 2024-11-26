@@ -37,7 +37,12 @@
       </nav>
       <div class="tab-content">
         <div v-if="activeTab === 'plans'">
-          <div class="plan" v-for="plan in plans" :key="plan.id">
+          <div
+            class="plan"
+            v-for="plan in plans"
+            :key="plan.id"
+            @click="goToPlan(plan.id)"
+          >
             <img :src="plan.imageUrl" alt="Plan Image" />
             <div>
               <h3>{{ plan.title }}</h3>
@@ -100,6 +105,9 @@ export default {
       } catch (error) {
         console.error("일정 데이터 API 오류 발생: ", error);
       }
+    },
+    goToPlan(planId) {
+      this.$router.push({ name: "MyPlanView", params: { id: planId } });
     },
     goToProfile() {
       this.$router.push("/profile");
