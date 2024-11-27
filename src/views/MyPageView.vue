@@ -7,7 +7,7 @@
         <div class="profile-image-wrapper">
           <!-- 프로필 이미지 -->
           <img
-            :src="profileImage ? profileImage : '@/assets/default-profile.png'"
+            :src="profileImage ? profileImage : defaultImage"
             alt="Profile"
             class="profile-image"
             @click="triggerFileUpload"
@@ -54,6 +54,7 @@ import auth from "@/utils/authAxios";
 import MyProfile from "@/components/MyProfile.vue";
 import MySchedule from "@/components/MyPlan.vue";
 import MyLikedSchedules from "@/components/MyLikedPlan.vue";
+import defaultImage from "@/assets/default-profile.png";
 
 export default {
   name: "MyPageView",
@@ -89,7 +90,8 @@ export default {
       const authStore = useAuthStore();
       const userData = await authStore.fetchMyInfo();
       this.username = userData.nickname;
-      this.profileImage = userData.profileImage;
+      this.profileImage =
+        userData.profileImage == null ? defaultImage : userData.profileImage;
     },
     selectTab(tabId) {
       this.activeTab = tabId;

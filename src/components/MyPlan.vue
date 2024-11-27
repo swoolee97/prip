@@ -68,7 +68,7 @@ export default {
     },
     goToPlan(planId) {
       // 특정 플랜의 상세 페이지로 이동
-      this.$router.push({ name: "planDetail", params: { id: planId } });
+      this.$router.push({ name: "MyPlanView", params: { id: planId } });
     },
     async handleLikeToggle({ id, liked }) {
       const planIndex = this.plans.findIndex((plan) => plan.id === id);

@@ -77,7 +77,7 @@
               </div>
               <button type="submit">로그인</button>
             </form>
-            <p><b>비밀번호 찾기</b></p>
+            <!-- <p><b>비밀번호 찾기</b></p> -->
             <p>
               <span>회원이 아니신가요?</span>
               <b @click="toggle" class="pointer">회원가입</b>
@@ -131,7 +131,7 @@ export default {
           console.log("access token: ", authStore.accessToken);
           this.$router.push("/"); // 메인 페이지로 이동
         } else {
-          alert("로그인에 실패했습니다.");
+          alert("아이디 또는 패스워드를 확인해주세요");
         }
       } catch (error) {
         console.error(error);

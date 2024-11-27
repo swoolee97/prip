@@ -13,9 +13,9 @@
       <router-link to="/festival" class="navbar-item" @click="closeMenu"
         >축제</router-link
       >
-      <router-link to="/qna" class="navbar-item" @click="closeMenu"
+      <!-- <router-link to="/qna" class="navbar-item" @click="closeMenu"
         >QnA</router-link
-      >
+      > -->
     </div>
     <div class="auth" @click.self="closeMenu">
       <!-- 로그인 상태에 따라 버튼을 변경 -->
@@ -38,6 +38,7 @@
 </template>
 <script>
 import { useAuthStore } from "@/stores/auth";
+import profileImage from "@/assets/default-profile.png";
 
 export default {
   name: "Header",
@@ -55,7 +56,7 @@ export default {
     // 유저의 프로필 이미지 가져오기
     profileImage() {
       const authStore = useAuthStore();
-      return authStore.profileImage || "@/assets/default-profile.png"; // 기본 이미지 설정
+      return authStore.profileImage || profileImage; // 기본 이미지 설정
     },
   },
   methods: {

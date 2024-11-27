@@ -4,32 +4,37 @@
     :class="{ active: isActive }"
     @click="activatePlaceCard"
   >
+    <!-- 이미지 -->
     <img :src="place.imageUrl" alt="Place Image" class="place-image" />
-    <div class="place-info">
-      <div class="place-title-wrapper">
+
+    <!-- 정보와 버튼 정렬 -->
+    <div class="content-wrapper">
+      <div class="place-info">
         <div class="place-title">{{ place.title }}</div>
+        <div class="place-address-wrapper">
+          <span :class="contentTypeClass" class="place-category">
+            {{ contentTypeText }}
+          </span>
+          <span class="place-address">{{ place.address }}</span>
+        </div>
       </div>
-      <div class="place-address-wrapper">
-        <span :class="contentTypeClass" class="place-category">
-          {{ contentTypeText }}
-        </span>
-        <div class="place-address">{{ place.address }}</div>
-      </div>
+
+      <!-- 버튼 -->
+      <button
+        v-if="!hideButtons && showAddButton"
+        class="add-button"
+        @click.stop="addToSchedule"
+      >
+        +
+      </button>
+      <button
+        v-if="!hideButtons && showRemoveButton"
+        class="remove-button"
+        @click.stop="removeFromSchedule"
+      >
+        -
+      </button>
     </div>
-    <button
-      v-if="!hideButtons && showAddButton"
-      class="add-button"
-      @click.stop="addToSchedule"
-    >
-      +
-    </button>
-    <button
-      v-if="!hideButtons && showRemoveButton"
-      class="remove-button"
-      @click.stop="removeFromSchedule"
-    >
-      -
-    </button>
   </div>
 </template>
 
@@ -55,7 +60,7 @@ export default {
     },
     hideButtons: {
       type: Boolean,
-      default: false, // 기본값은 버튼을 보이도록 설정
+      default: false,
     },
   },
   emits: ["add-to-schedule", "remove-from-schedule", "activate-place-card"],
@@ -67,7 +72,7 @@ export default {
       this.$emit("remove-from-schedule", this.place);
     },
     activatePlaceCard() {
-      this.$emit("activate-place-card", this.place); // 이벤트 발생
+      this.$emit("activate-place-card", this.place);
     },
   },
   computed: {
@@ -100,6 +105,7 @@ export default {
 </script>
 
 <style scoped>
+/* 카드 레이아웃 */
 .place-card {
   display: flex;
   align-items: center;
@@ -110,42 +116,44 @@ export default {
 }
 
 .place-card.active {
-  background-color: #eef7ff; /* 활성화 시 배경색 */
-  border-left: 5px solid #007bff; /* 활성화 표시 */
+  background-color: #eef7ff;
+  border-left: 5px solid #007bff;
 }
 
+/* 이미지 */
 .place-image {
   width: 50px;
   height: 50px;
   border-radius: 8px;
-  margin-right: 10px;
   object-fit: cover;
+  margin-right: 10px;
 }
 
-.place-info {
+/* 콘텐츠와 버튼 정렬 */
+.content-wrapper {
+  display: flex;
+  align-items: center; /* 수직 정렬 */
+  justify-content: space-between;
   flex-grow: 1;
-  display: flex;
-  flex-direction: column;
+  gap: 10px;
 }
 
-.place-title-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 6px; /* 제목과 배지 사이 여백 */
+/* 정보 */
+.place-info {
+  flex-grow: 1; /* 정보가 공간을 차지하도록 설정 */
 }
 
 .place-title {
   font-weight: bold;
-  font-size: 14px; /* 제목 글자 크기 */
+  font-size: 14px;
   color: #333;
 }
 
-/* Address와 Category 배치 */
 .place-address-wrapper {
   display: flex;
   align-items: center;
-  gap: 6px; /* 카테고리와 주소 사이 여백 */
   margin-top: 4px;
+  gap: 6px;
 }
 
 .place-category {
@@ -153,66 +161,60 @@ export default {
   font-size: 12px;
   border-radius: 4px;
   color: white;
-  flex-shrink: 0; /* 카테고리가 줄어들지 않게 고정 */
+  flex-shrink: 0;
 }
 
-/* Address 스타일 */
 .place-address {
-  font-size: 12px; /* 주소 글자 크기 */
-  color: #666; /* 더 연한 색상 */
-  white-space: nowrap; /* 한 줄로 제한 */
-  overflow: hidden; /* 넘칠 경우 숨김 */
-  text-overflow: ellipsis; /* ...으로 표시 */
-  flex-grow: 1; /* 주소가 남은 공간을 차지 */
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* ContentType-specific styles */
-.badge-attraction {
-  background-color: #2196f3; /* Blue */
-}
-
-.badge-restaurant {
-  background-color: #ff9800; /* Orange */
-}
-
-.badge-stay {
-  background-color: #4caf50; /* Green */
-}
-
-.badge-default {
-  background-color: #9e9e9e; /* Gray */
-}
-
+/* 버튼 */
 .add-button,
 .remove-button {
-  padding: 5px 10px;
-  font-size: 14px;
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  border: none;
+  border-radius: 5px;
   cursor: pointer;
 }
 
 .add-button {
   background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 5px;
-}
-
-.remove-button {
-  background-color: #f44336;
-  color: white;
-  border: none;
-  border-radius: 5px;
 }
 
 .add-button:hover {
   background-color: #45a049;
 }
 
+.remove-button {
+  background-color: #f44336;
+}
+
 .remove-button:hover {
   background-color: #d32f2f;
 }
-.place-card.active {
-  background-color: #eef7ff; /* 활성화 시 배경색 */
-  border-left: 5px solid #007bff; /* 활성화 표시 */
+
+/* 배지 색상 */
+.badge-attraction {
+  background-color: #2196f3;
+}
+
+.badge-restaurant {
+  background-color: #ff9800;
+}
+
+.badge-stay {
+  background-color: #4caf50;
+}
+
+.badge-default {
+  background-color: #9e9e9e;
 }
 </style>
