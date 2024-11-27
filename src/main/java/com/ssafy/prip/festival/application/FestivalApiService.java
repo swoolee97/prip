@@ -24,7 +24,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -44,7 +43,7 @@ public class FestivalApiService {
     private final FestivalRepository festivalRepository;
 
     @Transactional
-    @Scheduled(cron = "0 0 4 * * *") // 매일 새벽 4시에 작동
+//    @Scheduled(cron = "0 0 4 * * *") // 매일 새벽 4시에 작동
     public void updateFestivalData() throws IOException {
         initializeFestivalData();
         FestivalInfoApiResponse festivalInfoApiResponse = fetchFestivalData(getFestivalInfoFetchUrl(),
