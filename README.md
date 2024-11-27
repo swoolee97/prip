@@ -1,4 +1,4 @@
-# finalPJT
+# final_back
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://lab.ssafy.com/pkwmj44/finalpjt.git
+git remote add origin https://lab.ssafy.com/pkwmj44/final_back.git
 git branch -M master
 git push -uf origin master
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://lab.ssafy.com/pkwmj44/finalpjt/-/settings/integrations)
+- [ ] [Set up project integrations](https://lab.ssafy.com/pkwmj44/final_back/-/settings/integrations)
 
 ## Collaborate with your team
 
